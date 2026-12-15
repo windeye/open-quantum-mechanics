@@ -53,7 +53,7 @@ export const volumes: Volume[] = [
         slug: 'old-physics-cracks',
         title: '旧物理的裂缝',
         depth: 'A',
-        summary: '黑体辐射、光电效应、原子稳定性与分立光谱，如何把经典物理逼到墙角。',
+        summary: '黑体辐射、光电效应、原子稳定性与分立光谱：经典物理为什么无法解释这四类现象。',
         status: 'draft',
       },
       {

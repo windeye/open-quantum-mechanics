@@ -550,6 +550,14 @@ p {
   color: var(--ink);
 }
 
+.chapter-content .katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.35rem 0;
+  -webkit-overflow-scrolling: touch;
+}
+
 .chapter-content code {
   padding: 1px 5px;
   border-radius: 4px;
