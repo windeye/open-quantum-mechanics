@@ -1,0 +1,156 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import BookSidebar from '../components/BookSidebar.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  currentSlug?: string;
+  currentTopicSlug?: string;
+  noindex?: boolean;
+  tag?: string;
+}
+
+const {
+  title,
+  description,
+  currentSlug,
+  currentTopicSlug,
+  noindex = false,
+  tag = 'M1 · 全书目录',
+} = Astro.props;
+---
+
+<BaseLayout title={title} description={description} noindex={noindex}>
+  <div class="book-top">
+    <div class="container">
+      <SiteHeader context="book" active="lessons" tag={tag} compact />
+    </div>
+  </div>
+
+  <div class="paper book-page">
+    <div class="book-shell">
+      <aside class="book-sidebar-desktop">
+        <BookSidebar currentSlug={currentSlug} currentTopicSlug={currentTopicSlug} />
+      </aside>
+
+      <div class="book-main">
+        <details class="book-mobile-toc">
+          <summary>全书目录</summary>
+          <div class="book-mobile-toc-body">
+            <BookSidebar currentSlug={currentSlug} currentTopicSlug={currentTopicSlug} />
+          </div>
+        </details>
+
+        <slot />
+      </div>
+
+      <aside class="book-rail">
+        <slot name="rail" />
+      </aside>
+    </div>
+  </div>
+
+  <SiteFooter />
+</BaseLayout>
+
+<style>
+  .book-top {
+    padding-bottom: 18px;
+    background:
+      radial-gradient(720px 420px at 82% -10%, rgba(111, 224, 255, 0.11), transparent 68%),
+      linear-gradient(180deg, #05070d 0%, #070c17 100%);
+    border-bottom: 1px solid rgba(239, 244, 255, 0.08);
+  }
+
+  .book-page {
+    position: relative;
+    padding: clamp(38px, 5vw, 64px) 0 clamp(70px, 8vw, 104px);
+    background-color: var(--paper);
+    background-image:
+      radial-gradient(circle at 8% 0%, rgba(255, 255, 255, 0.5), transparent 30%),
+      radial-gradient(circle at 100% 96%, rgba(228, 219, 200, 0.44), transparent 38%);
+    color: var(--ink);
+  }
+
+  .book-shell {
+    display: grid;
+    grid-template-columns: 228px minmax(0, 1fr) 186px;
+    align-items: start;
+    gap: clamp(28px, 3.6vw, 52px);
+    width: min(1220px, calc(100% - 64px));
+    margin-inline: auto;
+  }
+
+  .book-sidebar-desktop,
+  .book-rail {
+    position: sticky;
+    top: 24px;
+    align-self: start;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .book-sidebar-desktop {
+    padding: 2px 2px 18px 0;
+  }
+
+  .book-main {
+    min-width: 0;
+  }
+
+  .book-mobile-toc {
+    display: none;
+    margin-bottom: 26px;
+    border: 1px solid var(--line-light);
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.4);
+  }
+
+  .book-mobile-toc > summary {
+    padding: 12px 15px;
+    color: var(--ink);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .book-mobile-toc-body {
+    padding: 2px 15px 18px;
+    border-top: 1px solid var(--line-light);
+  }
+
+  @media (max-width: 1120px) {
+    .book-shell {
+      grid-template-columns: 220px minmax(0, 1fr);
+    }
+
+    .book-rail {
+      display: none;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .book-shell {
+      grid-template-columns: minmax(0, 1fr);
+      width: min(760px, calc(100% - 40px));
+    }
+
+    .book-sidebar-desktop {
+      display: none;
+    }
+
+    .book-mobile-toc {
+      display: block;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .book-shell {
+      width: min(760px, calc(100% - 36px));
+    }
+  }
+</style>

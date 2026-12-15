@@ -1,127 +1,100 @@
-# 量子阶梯 · Quantum Ladder
+# Quantum Ladder (量子阶梯)
 
-一个从直觉、推导一路讲到现实应用，并延伸到相对论量子力学、量子场论、量子光学、标准模型、粒子宇宙学、原子核与凝聚态的交互式量子物理课程网站。  
-工作名暂定「量子阶梯」；视觉参考 3Blue1Brown 的表达方式，但使用原创标识与页面。
+**English** | [简体中文](./README.zh-CN.md)
 
-## 预览
+An open-source, interactive quantum physics course website that builds from intuition and formal derivation to real-world engineering—and maps out the landscape from non-relativistic quantum mechanics to relativistic QM, quantum field theory, the Standard Model, nuclear physics, and condensed matter.
 
-![M0.5 风格样片桌面首屏](docs/previews/m05-hero.png)
+Static-first, zero backend, with formula-driven 3D/2D visualizations and an original "dark stage + warm paper" reading experience.
 
-[完整桌面截图](docs/previews/m05-full.png) · [移动端截图](docs/previews/m05-mobile.png)
+> Currently the course prose is written in Simplified Chinese (with standard English mathematical notation and physics terminology).
 
-## 当前进度
+## Preview
 
-**M0.5 风格样片已完成**（2026-12-15）。当前首页 `/` 是样片：
+![Quantum Ladder desktop hero preview](docs/previews/m05-hero.png)
 
-- 深色舞台里的 Three.js 布洛赫球：可拖动旋转、调节 θ/φ、观察沿 z 的测量概率；支持进动演示和“减少动效”；
-- 浅色纸面上的 L9 样章：展示「直觉 / 推导 / 深入」三轨与「现实连接」卡；
-- 一条从自旋-1/2 到 MRI 的应用线；
-- WebGL 不可用时的 2D 回退视图，以及 KaTeX 公式排版；
-- 物理核函数与 Vitest 测试。
+[Full desktop preview](docs/previews/m05-full.png) · [Mobile preview](docs/previews/m05-mobile.png)
 
-**全书提纲已升级为 v0.5（扩展章版蓝图）**：
+## Highlights
 
-- 七卷 43 章 + 数学、理论与计算工具箱 T1–T5 + 交互式理论关系图谱 `/atlas`；
-- 覆盖非相对论量子力学、相对论量子力学、多种等价表述（含狄拉克变换理论与路径积分）、量子场论、量子光学、标准模型、粒子宇宙学、多电子原子/分子、有限温度统计、原子核、能带/半导体、拓扑物态、朗道式有效描述与凝聚态；
-- 新增 L20 多电子原子/分子、L22 有限温度统计、L38 从 QCD 到原子核、L39 周期势/能带/半导体，以及 T5 计算量子物理；
-- 原选读专题升格为扩展章：L30 量子光学、L36 粒子宇宙学、L41 拓扑物态与量子霍尔；
-- 明确区分「表述 / 方程 / 学派 / 框架 / 模型」，并为每章标注 A/B/C 深度与前置；
-- L9 自旋与量子比特保持原编号，因此现有布洛赫球样片仍与新提纲一致。
+- **Interactive 3D Bloch Sphere (`/`)**: Rotate the sphere, adjust polar angle $\theta$ and relative phase $\phi$, switch measurement axes (`z` / `x` / `y`), and toggle Larmor precession—with off-screen pause, `prefers-reduced-motion` support, and automatic 2D SVG fallback when WebGL is unavailable.
+- **Three-Track Reading + Real-World Connections**: Lessons separate **Intuition**, **Derivation**, and **Deep Dive**, paired with **Real-World Connection** cards that verify mechanism, order of magnitude, and model boundaries (e.g., Spin-1/2 → 3 T MRI at ~128 MHz).
+- **Full Curriculum Map & Reading Shell (`/lessons`)**: Three-column book layout covering all 7 volumes (43 chapters) and 5 toolboxes (`T1–T5`), with explicit coming-soon placeholders for unwritten chapters.
+- **Cross-Volume Topic (`/topics/periodic-table`)**: A dedicated doorway from quantum numbers, Pauli exclusion, and Aufbau filling to the periodic table's shape and periodicity, linking L9, L11, L20, L23, and L39 without renumbering the 43 chapters.
+- **Tested Physics Kernels**: Pure TypeScript physics functions in `src/lib/physics/` verified with Vitest and decoupled from rendering.
+- **Build-Time Math**: LaTeX formulas rendered statically with KaTeX.
 
-详细内容见[全书提纲](docs/课程提纲.md)、[理论关系图谱](docs/理论关系图谱.md)、[应用贯穿线](docs/应用贯穿线.md)、[决策清单](docs/决策清单.md)、[工程规范](docs/工程规范.md)和[避坑清单](docs/避坑清单.md)。
+## Curriculum Scope
 
-尚未接入：七卷课程正文、全书地图、双缝实验台、学习进度、`/atlas` 交互页、`/applications`、`/bookshelf`、账号（完整版不做后端）。
-
-## 全书范围（规划）
-
-| 部分 | 主题 | 章节 |
+| Volume | Topic | Chapters |
 | --- | --- | --- |
-| 第一卷 | 量子世界的建立 | L1–L5 |
-| 第二卷 | 波动力学、可解系统与自旋 | L6–L11 |
-| 第三卷 | 信息、测量与多种表述 | L12–L16 |
-| 第四卷 | 对称性、多体、统计与近似 | L17–L22 |
-| 第五卷 | 相对论量子力学、量子场论与量子光学 | L23–L30 |
-| 第六卷 | 标准模型、粒子与宇宙 | L31–L36 |
-| 第七卷 | 有效世界：核、凝聚态与拓扑 | L37–L43 |
-| 工具箱 | 数学、理论与计算补充 | T1–T5 |
+| Vol. 1 | Foundations of the Quantum World | L1–L5 |
+| Vol. 2 | Wave Mechanics, Solvable Systems & Spin | L6–L11 |
+| Vol. 3 | Information, Measurement & Formulations | L12–L16 |
+| Vol. 4 | Symmetry, Many-Body, Statistics & Approximations | L17–L22 |
+| Vol. 5 | Relativistic QM, Quantum Field Theory & Quantum Optics | L23–L30 |
+| Vol. 6 | The Standard Model, Particles & Cosmology | L31–L36 |
+| Vol. 7 | Effective Worlds: Nuclei, Condensed Matter & Topology | L37–L43 |
+| Toolbox | Math, Analytical Mechanics, Group Theory, QFT & Computation | T1–T5 |
 
-## 环境要求
+## Quick Start
 
-- Node.js **≥ 22.23.4**（Astro 7 的要求）；本仓库 `.nvmrc` 使用 `24`。
-- pnpm 10。
-- 如果当前终端仍是 Node 22.16.0，先执行：
+Requires **Node.js ≥ 22.23.4** (`.nvmrc` pins Node 24) and **pnpm 10**.
 
 ```bash
 nvm use
-```
-
-首次使用该 Node 版本时如果没有 pnpm，可用 `corepack enable pnpm` 或 `npm i -g pnpm@10.23.0` 安装。
-
-## 运行
-
-```bash
 pnpm install
 pnpm dev
 ```
 
-打开 <http://127.0.0.1:4321/>。
+Open <http://127.0.0.1:4321/>.
+
+### Available Scripts
 
 ```bash
-pnpm build       # 静态构建到 dist/
-pnpm preview     # 预览生产构建
-pnpm test        # 物理核测试
-pnpm screenshot  # 需要先运行 dev；使用本机 Chrome 截图
+pnpm dev         # Start local dev server
+pnpm build       # Build static site into dist/
+pnpm preview     # Preview production build
+pnpm check       # Run Astro & TypeScript diagnostics
+pnpm test        # Run Vitest physics kernel tests
+pnpm screenshot  # Capture desktop/mobile previews (requires dev server & Chrome)
 ```
 
-截图脚本默认使用 macOS 的 Google Chrome，可通过 `CHROME_PATH` 指定浏览器路径。
+## Tech Stack
 
-## 技术栈
+- **Framework**: Astro 7 + MDX + React 19 Islands
+- **3D & Visualization**: Three.js + React Three Fiber + Drei (lazy-loaded with 2D SVG/Canvas fallback)
+- **Math**: KaTeX (`remark-math` + `rehype-katex`)
+- **Testing & Tooling**: TypeScript + Vitest + Playwright Core
 
-- Astro 7 + MDX + React 岛
-- KaTeX（构建时渲染公式）
-- Three.js + React Three Fiber + Drei（按需加载的 3D 场景）
-- TypeScript + Vitest
-- 自写 CSS 变量与样式
+## Project Structure
 
-## 项目结构
-
-```
+```text
 src/
-  components/
-    BlochFallback.tsx    # WebGL 不可用时的 2D 回退
-    BlochScene.tsx       # 布洛赫球 3D 场景（懒加载）
-    BlochStage.tsx       # 舞台状态、控件与可达性摘要
-    BlochStage.css
-    Callout.astro        # 直觉 / 推导 / 深入 / 现实连接
-    Math.astro           # KaTeX 渲染
-    SiteHeader.astro
-  layouts/BaseLayout.astro
-  lib/physics/bloch.ts   # 物理核：布洛赫矢量、测量概率
-  lib/physics/bloch.test.ts
-  pages/index.astro      # M0.5 样片
-  styles/global.css      # 设计变量与通用组件
-scripts/screenshot.mjs
-docs/                    # 全书提纲、理论关系图谱、应用贯穿线、决策清单
+  components/        # Interactive stages, 3D scenes, 2D fallbacks, Callout, Math, navigation
+  data/              # Curriculum metadata (7 volumes, 43 chapters, T1–T5)
+  layouts/           # BaseLayout & three-column BookLayout
+  lib/physics/       # Pure TypeScript physics kernels & Vitest unit tests
+  pages/             # Landing sample (/), curriculum map (/lessons), chapter & topic routes
+  styles/            # Design tokens & shared styles
+scripts/             # Local screenshot verification helper
+docs/previews/       # Preview screenshots for README
 ```
 
-后续规划中的目录（内容集合、`atlas` 数据、章节页等）见全书提纲第 9 节。
+## Roadmap
 
-## 设计决策
+- [x] Interactive Bloch sphere stage (3D + 2D fallback) & L9 sample excerpt
+- [x] 7-volume curriculum catalog (`/lessons`) & three-column reading layout
+- [ ] MDX content collections & first lessons (L1–L2) with interactive double-slit lab
+- [ ] Full prose and periodic-table explorer for the cross-volume topic
+- [ ] Local progress tracking (`localStorage`) & interactive Theory Atlas (`/atlas`)
+- [ ] Core labs across Vol. 1–3 (wave packet, potential well, harmonic oscillator, hydrogen orbitals, Bell test, path integral)
+- [ ] Progressive rollout of Vol. 4–7, Toolboxes T1–T5, Applications Map (`/applications`), and Bookshelf (`/bookshelf`)
 
-已确认的方向：
+## Contributing
 
-- 静态站点，完整版不做后端；进度以后使用 `localStorage`；
-- 内容源为 Git + MDX；
-- 视觉采用「纸面阅读 + 深色舞台」；
-- 应用优先工程器件与日常现象，并向粒子物理、量子场论与凝聚态的实验检验延伸；
-- 不做旁白，Web 原生动效优先；
-- 3D 使用程序化建模、按需加载与 2D 回退；
-- 全书规模为七卷 43 章 + 工具箱 T1–T5 + 关系图谱；章节顺序可调整，新增章节（含 L30/L36/L41 扩展章）与 QFT/标准模型/粒子/朗道与凝聚态整体保留。
+Contributions—whether physics reviews, interactive labs, visualizations, or accessibility improvements—are welcome! Please read [CONTRIBUTING.md](./CONTRIBUTING.md) before opening a pull request.
 
-完整记录见[决策清单](docs/决策清单.md)、[全书提纲](docs/课程提纲.md)、[理论关系图谱](docs/理论关系图谱.md)和[应用贯穿线](docs/应用贯穿线.md)。
+## License
 
-## 下一步
-
-1. 审阅 v0.5 全书提纲与理论关系图谱：章节结构、扩展章/T5、深度边界、关系类型。
-2. 通过后进入 M1：站点骨架、全书地图、`/atlas` 静态版、L1–L2、双缝实验台、学习进度。
-3. 之后按 M2–M9 逐卷推进；每完成一批都更新关系图谱、应用地图与阅读路线。
+- **Source Code**: [MIT License](./LICENSE)
+- **Course Content & Original Diagrams**: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)

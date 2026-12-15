@@ -1,0 +1,548 @@
+---
+import BookLayout from '../../layouts/BookLayout.astro';
+import Formula from '../../components/Math.astro';
+import {
+  chapters,
+  specialTopics,
+  statusLabels,
+  volumes,
+} from '../../data/curriculum';
+
+type Topic = (typeof specialTopics)[number];
+
+interface Props {
+  topic: Topic;
+}
+
+export function getStaticPaths() {
+  return specialTopics.map((topic) => ({
+    params: { slug: topic.slug },
+    props: { topic },
+  }));
+}
+
+const { topic } = Astro.props;
+const volume = volumes.find((entry) => entry.number === topic.volume);
+const relatedChapters = topic.relatedChapters.flatMap((code) => {
+  const chapter = chapters.find((entry) => entry.code === code);
+  return chapter ? [chapter] : [];
+});
+---
+
+<BookLayout
+  title={`${topic.title} · 量子阶梯`}
+  description={topic.summary}
+  currentTopicSlug={topic.slug}
+  noindex={topic.status !== 'sample'}
+  tag={`跨卷专题 · ${volume?.label ?? `第${topic.volume}卷`}`}
+>
+  <article class="topic">
+    <nav class="breadcrumb" aria-label="面包屑">
+      <a href="/lessons">全书目录</a>
+      <span aria-hidden="true">/</span>
+      <a href={`/lessons/#volume-${topic.volume}`}>{volume?.label ?? `第${topic.volume}卷`}</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">跨卷专题</span>
+    </nav>
+
+    <header class="topic-head">
+      <p class="topic-eyebrow">CROSS-VOLUME TOPIC · 跨卷专题</p>
+      <h1>{topic.title}</h1>
+      <p class="topic-summary">{topic.summary}</p>
+
+      <div class="topic-meta">
+        <span class="meta-item">
+          <span class="meta-label">入口</span>
+          {volume?.label ?? `第${topic.volume}卷`}
+        </span>
+        <span class="meta-item">
+          <span class="meta-label">状态</span>
+          {statusLabels[topic.status]}
+        </span>
+        <span class="meta-item">
+          <span class="meta-label">关联</span>
+          {topic.relatedChapters.join(' / ')}
+        </span>
+      </div>
+    </header>
+
+    <section class="topic-intro" aria-labelledby="topic-intro-title">
+      <p class="topic-intro-label">专题导读 · 完整正文待写</p>
+      <h2 id="topic-intro-title">先把这个专题的骨架搭起来</h2>
+      <p>
+        这个专题不重复 L20 的多电子原子推导，而是把散在几个章节里的线索收在一起：
+        量子数为什么给元素排座次，泡利原理为什么让壳层闭合，周期律为什么能从电子排布推出来，
+        以及哪些地方必须超出「把电子逐个填进轨道」的图像。
+      </p>
+    </section>
+
+    <section class="topic-section" aria-labelledby="topic-questions-title">
+      <div class="section-head">
+        <p class="section-kicker">THE QUESTIONS</p>
+        <h2 id="topic-questions-title">这个专题会回答什么</h2>
+      </div>
+
+      <ol class="topic-outline">
+        {
+          topic.outline.map((item) => (
+            <li>{item}</li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section class="topic-section" aria-labelledby="topic-rules-title">
+      <div class="section-head">
+        <p class="section-kicker">THE CORE</p>
+        <h2 id="topic-rules-title">四条规则，一张表</h2>
+      </div>
+
+      <div class="prose">
+        <p>
+          非相对论量子力学里，一个原子中的电子由四个量子数描述：主量子数
+          <Formula formula={String.raw`n`} /> 决定壳层，角量子数
+          <Formula formula={String.raw`l`} /> 决定亚壳层，磁量子数
+          <Formula formula={String.raw`m_l`} /> 决定轨道取向，自旋磁量子数
+          <Formula formula={String.raw`m_s`} /> 给出两个自旋方向。泡利不相容原理禁止两个电子占据同一组量子数，
+          于是每个填满的壳层最多容纳：
+        </p>
+
+        <Formula display formula={String.raw`\sum_{l=0}^{n-1} 2(2l+1)=2n^2`} />
+
+        <p>
+          周期表的三条主线——周期数、族和 s/p/d/f 区块——分别对应壳层、价层电子数与角动量类型。
+          量子力学给出的不是对已有周期表的追认，而是它的生成规则；但多电子体系仍需要平均场、
+          关联与数值方法，不能把每个格子的性质都当成单电子答案。
+        </p>
+      </div>
+    </section>
+
+    <section class="topic-section" aria-labelledby="topic-related-title">
+      <div class="section-head">
+        <p class="section-kicker">CONNECTIONS</p>
+        <h2 id="topic-related-title">它和哪些章节相连</h2>
+      </div>
+
+      <ul class="related-grid">
+        {
+          relatedChapters.map((chapter) => (
+            <li>
+              <a class="related-card" href={`/lessons/${chapter.slug}`}>
+                <span class="related-code">{chapter.code}</span>
+                <span class="related-title">{chapter.title}</span>
+                <span class="related-summary">{chapter.summary}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="topic-section" aria-labelledby="topic-lab-title">
+      <div class="section-head">
+        <p class="section-kicker">PLANNED LAB</p>
+        <h2 id="topic-lab-title">交互实验方向</h2>
+      </div>
+      <p class="topic-lab-text">
+        计划做一个「周期表浏览器」：点击元素后显示电子排布、轨道填充、价电子数与主要周期趋势，
+        并把异常填充、相对论效应与电子关联标成需要额外解释的边界。它不会做成装饰性的 3D 转盘，
+        而是直接消费可测试的元素与组态数据。
+      </p>
+    </section>
+
+    <nav class="topic-nav" aria-label="专题导航">
+      <a class="topic-nav-link" href={`/lessons/#volume-${topic.volume}`}>
+        <span class="topic-nav-label">← 返回</span>
+        <span class="topic-nav-title">{volume?.label ?? `第${topic.volume}卷`}目录</span>
+      </a>
+      <a class="topic-nav-link topic-nav-link--next" href="/lessons">
+        <span class="topic-nav-label">全书地图 →</span>
+        <span class="topic-nav-title">七卷 43 章</span>
+      </a>
+    </nav>
+  </article>
+
+  <div slot="rail">
+    <div class="rail-block">
+      <p class="rail-title">专题信息</p>
+      <dl class="rail-meta">
+        <div>
+          <dt>入口</dt>
+          <dd>{volume?.label ?? `第${topic.volume}卷`}</dd>
+        </div>
+        <div>
+          <dt>状态</dt>
+          <dd>{statusLabels[topic.status]}</dd>
+        </div>
+        <div>
+          <dt>关联</dt>
+          <dd>{topic.relatedChapters.join(' / ')}</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="rail-block">
+      <p class="rail-title">为什么不单独编号</p>
+      <p class="rail-text">
+        它是跨章节的整理与实验入口，不改变 L1–L43 的编号；主线仍从 L20 多电子原子进入。
+      </p>
+    </div>
+
+    <div class="rail-block">
+      <p class="rail-title">入口章节</p>
+      <a class="rail-link" href="/lessons/many-electron-atoms-molecules">
+        L20 多电子原子、分子与化学键
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+</BookLayout>
+
+<style>
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 28px;
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.02em;
+  }
+
+  .breadcrumb a:hover {
+    color: var(--ink);
+  }
+
+  .topic-head {
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--line-light);
+  }
+
+  .topic-eyebrow {
+    margin: 0 0 12px;
+    color: var(--violet-ink);
+    font-family: var(--font-mono);
+    font-size: 0.59rem;
+    letter-spacing: 0.08em;
+  }
+
+  .topic-head h1 {
+    max-width: 20ch;
+    margin: 0;
+    color: var(--ink);
+    font-size: clamp(2rem, 4vw, 3.1rem);
+    font-weight: 650;
+    letter-spacing: -0.04em;
+    line-height: 1.16;
+  }
+
+  .topic-summary {
+    max-width: 46rem;
+    margin: 1.1rem 0 0;
+    color: var(--ink-2);
+    font-size: clamp(0.95rem, 1.2vw, 1.05rem);
+    line-height: 1.85;
+  }
+
+  .topic-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px 9px;
+    margin-top: 20px;
+  }
+
+  .meta-item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 5px 9px;
+    border: 1px solid var(--line-light);
+    border-radius: 999px;
+    color: var(--ink-2);
+    font-size: 0.68rem;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .meta-label {
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 0.5rem;
+    letter-spacing: 0.06em;
+  }
+
+  .topic-intro {
+    margin: 30px 0 36px;
+    padding: 20px 22px 23px;
+    border: 1px solid rgba(91, 68, 199, 0.18);
+    border-left: 3px solid var(--violet);
+    border-radius: 4px 16px 16px 4px;
+    background: var(--violet-bg);
+  }
+
+  .topic-intro-label {
+    margin: 0 0 8px;
+    color: var(--violet-ink);
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .topic-intro h2 {
+    margin: 0 0 8px;
+    color: var(--ink);
+    font-size: 1.18rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+  }
+
+  .topic-intro p:last-child {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 0.85rem;
+    line-height: 1.85;
+  }
+
+  .topic-section {
+    margin-top: 38px;
+  }
+
+  .section-head {
+    margin-bottom: 16px;
+  }
+
+  .section-kicker {
+    margin: 0 0 7px;
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.1em;
+  }
+
+  .section-head h2 {
+    margin: 0;
+    color: var(--ink);
+    font-size: 1.35rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  .topic-outline {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: topic-outline;
+  }
+
+  .topic-outline li {
+    position: relative;
+    padding: 11px 14px 11px 42px;
+    border: 1px solid var(--line-light);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.34);
+    color: var(--ink-2);
+    font-size: 0.8rem;
+    line-height: 1.75;
+    counter-increment: topic-outline;
+  }
+
+  .topic-outline li::before {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    color: var(--violet-ink);
+    content: counter(topic-outline, decimal-leading-zero);
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+  }
+
+  .prose {
+    color: var(--ink-2);
+    font-size: 0.88rem;
+    line-height: 1.9;
+  }
+
+  .prose > p {
+    margin: 0 0 1rem;
+  }
+
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .related-card {
+    display: grid;
+    gap: 4px;
+    height: 100%;
+    padding: 14px 14px 15px;
+    border: 1px solid var(--line-light);
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.34);
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease;
+  }
+
+  .related-card:hover {
+    border-color: rgba(91, 68, 199, 0.26);
+    background: rgba(255, 255, 255, 0.56);
+  }
+
+  .related-code {
+    color: var(--violet-ink);
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.03em;
+  }
+
+  .related-title {
+    color: var(--ink);
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .related-summary {
+    color: var(--ink-3);
+    font-size: 0.72rem;
+    line-height: 1.65;
+  }
+
+  .topic-lab-text {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 0.84rem;
+    line-height: 1.85;
+  }
+
+  .topic-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 42px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line-light);
+  }
+
+  .topic-nav-link {
+    display: grid;
+    gap: 5px;
+    padding: 14px 15px;
+    border: 1px solid var(--line-light);
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.3);
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease;
+  }
+
+  .topic-nav-link:hover {
+    border-color: rgba(91, 68, 199, 0.26);
+    background: rgba(255, 255, 255, 0.56);
+  }
+
+  .topic-nav-link--next {
+    text-align: right;
+  }
+
+  .topic-nav-label {
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 0.54rem;
+    letter-spacing: 0.03em;
+  }
+
+  .topic-nav-title {
+    color: var(--ink);
+    font-size: 0.78rem;
+    font-weight: 550;
+    line-height: 1.5;
+  }
+
+  .rail-block {
+    padding-bottom: 18px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--line-light);
+  }
+
+  .rail-block:last-child {
+    border-bottom: 0;
+  }
+
+  .rail-title {
+    margin: 0 0 10px;
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 0.52rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .rail-meta {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+  }
+
+  .rail-meta div {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .rail-meta dt {
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 0.5rem;
+  }
+
+  .rail-meta dd {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 0.68rem;
+    line-height: 1.5;
+  }
+
+  .rail-text {
+    margin: 0;
+    color: var(--ink-3);
+    font-size: 0.68rem;
+    line-height: 1.75;
+  }
+
+  .rail-link {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--ink-2);
+    font-size: 0.7rem;
+    line-height: 1.55;
+  }
+
+  .rail-link:hover {
+    color: var(--violet-ink);
+  }
+
+  @media (max-width: 700px) {
+    .related-grid,
+    .topic-nav {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .topic-nav-link--next {
+      text-align: left;
+    }
+  }
+</style>

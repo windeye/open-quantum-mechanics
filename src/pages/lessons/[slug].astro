@@ -1,0 +1,545 @@
+---
+import BookLayout from '../../layouts/BookLayout.astro';
+import {
+  adjacentChapters,
+  chapters,
+  statusLabels,
+} from '../../data/curriculum';
+
+type ChapterWithVolume = (typeof chapters)[number];
+
+interface Props {
+  chapter: ChapterWithVolume;
+  previous?: ChapterWithVolume;
+  next?: ChapterWithVolume;
+}
+
+export function getStaticPaths() {
+  return chapters.map((chapter) => ({
+    params: { slug: chapter.slug },
+    props: {
+      chapter,
+      ...adjacentChapters(chapter.slug),
+    },
+  }));
+}
+
+const { chapter, previous, next } = Astro.props;
+const isSample = chapter.status === 'sample';
+
+const readingTracks = [
+  {
+    label: '直觉',
+    dot: 'intuition',
+    description: '先给图像与入口问题，不依赖数学也能单独通读。',
+  },
+  {
+    label: '推导',
+    dot: 'derivation',
+    description: '写出标准计算，说明每一步用的前置与近似。',
+  },
+  {
+    label: '深入',
+    dot: 'deep',
+    description: '给边界、延伸与前沿入口，不把猜想写成结论。',
+  },
+  {
+    label: '关系',
+    dot: 'application',
+    description: '回链等价、层级、有效、模型或边界的相邻章节。',
+  },
+  {
+    label: '现实连接',
+    dot: 'application',
+    description: '从器件或观测进入，交代机制、数量级与模型边界。',
+  },
+  {
+    label: '自测',
+    dot: 'intuition',
+    description: '概念题、现实估算题与关系理解题，答案可展开。',
+  },
+];
+---
+
+<BookLayout
+  title={`${chapter.code} ${chapter.title} · 量子阶梯`}
+  description={`${chapter.code} ${chapter.title}：${chapter.summary}`}
+  currentSlug={chapter.slug}
+  noindex
+  tag={`${chapter.code} · ${chapter.volume.label}`}
+>
+  <article class="chapter">
+    <nav class="breadcrumb" aria-label="面包屑">
+      <a href="/lessons">全书目录</a>
+      <span aria-hidden="true">/</span>
+      <a href={`/lessons/#volume-${chapter.volume.number}`}>{chapter.volume.label}</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{chapter.code}</span>
+    </nav>
+
+    <header class="chapter-head">
+      <p class="chapter-eyebrow">
+        {chapter.code} · {chapter.volume.label} · {chapter.volume.title}
+      </p>
+      <h1>{chapter.title}</h1>
+      <p class="chapter-summary">{chapter.summary}</p>
+
+      <div class="chapter-meta">
+        <span class="meta-item">
+          <span class="meta-label">深度</span>
+          {chapter.depth}
+        </span>
+        <span class="meta-item">
+          <span class="meta-label">状态</span>
+          {statusLabels[chapter.status]}
+        </span>
+        {
+          chapter.extended && (
+            <span class="meta-item meta-item--extended">
+              <span class="meta-label">扩展章</span>
+              可跳过，不影响主线
+            </span>
+          )
+        }
+      </div>
+    </header>
+
+    <section class="chapter-placeholder" aria-labelledby="placeholder-title">
+      <p class="placeholder-label">页面骨架 · 正文未写</p>
+      <h2 id="placeholder-title">
+        {isSample ? 'L9 的样片目前仍在首页。' : '这一章还没有正文。'}
+      </h2>
+      <p>
+        {
+          isSample
+            ? '首页保留了一页从布洛赫球到 MRI 的 M0.5 样片；完整的 L9 章节页会在正文写入时替换这个占位页。'
+            : '章节页的导航、元信息、三轨结构、关系回链、现实连接与自测位置已经预留，正文会在 M1 起逐章写入。'
+        }
+      </p>
+      {
+        isSample && (
+          <a class="placeholder-link" href="/#sample">
+            阅读 L9 样片
+            <span aria-hidden="true">→</span>
+          </a>
+        )
+      }
+    </section>
+
+    <section class="chapter-plan" aria-labelledby="plan-title">
+      <div class="plan-head">
+        <p class="plan-kicker">CHAPTER TEMPLATE</p>
+        <h2 id="plan-title">这一页将沿用的结构</h2>
+        <p>
+          三轨是章内阅读深度；A/B/C 是整章的数学完成度承诺。两者分开展示，避免
+          「跳过推导就没有信息」或「读了深入层就掌握了研究生课程」的错觉。
+        </p>
+      </div>
+
+      <ul class="plan-grid">
+        {
+          readingTracks.map((track) => (
+            <li class="plan-item">
+              <p class="plan-item-label">
+                <span class:list={['track-dot', `track-dot--${track.dot}`]} aria-hidden="true" />
+                {track.label}
+              </p>
+              <p class="plan-item-text">{track.description}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <nav class="chapter-nav" aria-label="相邻章节">
+      {
+        previous ? (
+          <a class="chapter-nav-link" href={`/lessons/${previous.slug}`}>
+            <span class="chapter-nav-label">← 上一章 · {previous.code}</span>
+            <span class="chapter-nav-title">{previous.title}</span>
+          </a>
+        ) : (
+          <a class="chapter-nav-link" href="/lessons">
+            <span class="chapter-nav-label">← 返回</span>
+            <span class="chapter-nav-title">全书目录</span>
+          </a>
+        )
+      }
+      {
+        next ? (
+          <a class="chapter-nav-link chapter-nav-link--next" href={`/lessons/${next.slug}`}>
+            <span class="chapter-nav-label">下一章 · {next.code} →</span>
+            <span class="chapter-nav-title">{next.title}</span>
+          </a>
+        ) : (
+          <a class="chapter-nav-link chapter-nav-link--next" href="/lessons">
+            <span class="chapter-nav-label">全书读完 →</span>
+            <span class="chapter-nav-title">回到目录</span>
+          </a>
+        )
+      }
+    </nav>
+  </article>
+
+  <div slot="rail">
+    <div class="rail-block">
+      <p class="rail-title">本章信息</p>
+      <dl class="rail-meta">
+        <div>
+          <dt>位置</dt>
+          <dd>{chapter.volume.label} · {chapter.volume.title}</dd>
+        </div>
+        <div>
+          <dt>编号</dt>
+          <dd>{chapter.code}</dd>
+        </div>
+        <div>
+          <dt>深度</dt>
+          <dd>{chapter.depth}</dd>
+        </div>
+        <div>
+          <dt>状态</dt>
+          <dd>{statusLabels[chapter.status]}</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="rail-block">
+      <p class="rail-title">本卷入口</p>
+      <a class="rail-link" href={`/lessons/#volume-${chapter.volume.number}`}>
+        {chapter.volume.label} · 回到整卷目录
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    <div class="rail-block">
+      <p class="rail-title">关系</p>
+      <p class="rail-text">
+        正文写入后，这里会显示等价、层级、有效、模型与边界五类关系，并与
+        <code>/atlas</code> 共用数据。
+      </p>
+    </div>
+  </div>
+</BookLayout>
+
+<style>
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 28px;
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.02em;
+  }
+
+  .breadcrumb a:hover {
+    color: var(--ink);
+  }
+
+  .chapter-head {
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--line-light);
+  }
+
+  .chapter-eyebrow {
+    margin: 0 0 12px;
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 0.59rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .chapter-head h1 {
+    max-width: 22ch;
+    margin: 0;
+    color: var(--ink);
+    font-size: clamp(2rem, 4vw, 3.1rem);
+    font-weight: 650;
+    letter-spacing: -0.04em;
+    line-height: 1.16;
+  }
+
+  .chapter-summary {
+    max-width: 46rem;
+    margin: 1.1rem 0 0;
+    color: var(--ink-2);
+    font-size: clamp(0.95rem, 1.2vw, 1.05rem);
+    line-height: 1.85;
+  }
+
+  .chapter-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px 9px;
+    margin-top: 20px;
+  }
+
+  .meta-item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 5px 9px;
+    border: 1px solid var(--line-light);
+    border-radius: 999px;
+    color: var(--ink-2);
+    font-size: 0.68rem;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .meta-label {
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 0.5rem;
+    letter-spacing: 0.06em;
+  }
+
+  .meta-item--extended {
+    border-color: rgba(140, 82, 16, 0.18);
+    background: rgba(242, 183, 92, 0.1);
+    color: var(--amber-ink);
+  }
+
+  .chapter-placeholder {
+    margin: 30px 0 36px;
+    padding: 22px 22px 24px;
+    border: 1px dashed rgba(19, 24, 34, 0.22);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.42);
+  }
+
+  .placeholder-label {
+    margin: 0 0 9px;
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .chapter-placeholder h2 {
+    margin: 0 0 9px;
+    color: var(--ink);
+    font-size: 1.18rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+  }
+
+  .chapter-placeholder p:last-of-type {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 0.85rem;
+    line-height: 1.85;
+  }
+
+  .placeholder-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 14px;
+    padding: 7px 0;
+    color: var(--mint-ink);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .placeholder-link:hover {
+    color: var(--ink);
+  }
+
+  .chapter-plan {
+    padding-top: 8px;
+  }
+
+  .plan-head {
+    max-width: 46rem;
+  }
+
+  .plan-kicker {
+    margin: 0 0 8px;
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    letter-spacing: 0.1em;
+  }
+
+  .plan-head h2 {
+    margin: 0;
+    color: var(--ink);
+    font-size: 1.35rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  .plan-head p:last-child {
+    margin: 10px 0 0;
+    color: var(--ink-3);
+    font-size: 0.8rem;
+    line-height: 1.8;
+  }
+
+  .plan-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 22px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .plan-item {
+    padding: 14px 14px 15px;
+    border: 1px solid var(--line-light);
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.34);
+  }
+
+  .plan-item-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 5px;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .plan-item-text {
+    margin: 0;
+    color: var(--ink-3);
+    font-size: 0.75rem;
+    line-height: 1.7;
+  }
+
+  .chapter-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 42px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line-light);
+  }
+
+  .chapter-nav-link {
+    display: grid;
+    gap: 5px;
+    padding: 14px 15px;
+    border: 1px solid var(--line-light);
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.3);
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease;
+  }
+
+  .chapter-nav-link:hover {
+    border-color: rgba(8, 112, 140, 0.28);
+    background: rgba(255, 255, 255, 0.56);
+  }
+
+  .chapter-nav-link--next {
+    text-align: right;
+  }
+
+  .chapter-nav-label {
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 0.54rem;
+    letter-spacing: 0.03em;
+  }
+
+  .chapter-nav-title {
+    color: var(--ink);
+    font-size: 0.78rem;
+    font-weight: 550;
+    line-height: 1.5;
+  }
+
+  .rail-block {
+    padding-bottom: 18px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--line-light);
+  }
+
+  .rail-block:last-child {
+    border-bottom: 0;
+  }
+
+  .rail-title {
+    margin: 0 0 10px;
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 0.52rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .rail-meta {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+  }
+
+  .rail-meta div {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .rail-meta dt {
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 0.5rem;
+  }
+
+  .rail-meta dd {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 0.68rem;
+    line-height: 1.5;
+  }
+
+  .rail-link {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--ink-2);
+    font-size: 0.7rem;
+    line-height: 1.55;
+  }
+
+  .rail-link:hover {
+    color: var(--cyan-ink);
+  }
+
+  .rail-text {
+    margin: 0;
+    color: var(--ink-3);
+    font-size: 0.68rem;
+    line-height: 1.75;
+  }
+
+  .rail-text code {
+    color: var(--ink-2);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+  }
+
+  @media (max-width: 700px) {
+    .plan-grid,
+    .chapter-nav {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .chapter-nav-link--next {
+      text-align: left;
+    }
+  }
+</style>

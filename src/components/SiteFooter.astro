@@ -1,0 +1,103 @@
+---
+interface Props {
+  note?: string;
+}
+
+const {
+  note = 'M1 全书目录 · 章节页骨架已就位 · 正文从第一卷开始写入',
+} = Astro.props;
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <img src="/favicon.svg" alt="" width="28" height="28" />
+      <div>
+        <p class="footer-name">量子阶梯</p>
+        <p class="footer-tag">一层一层，走进量子世界。</p>
+      </div>
+    </div>
+
+    <p class="footer-note">{note}<br />静态站点 · 公式由 KaTeX 排版 · 进度将保存在本机</p>
+
+    <div class="footer-links">
+      <a href="/lessons">全书目录</a>
+      <a href="/">首页</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding: 44px 0 48px;
+    border-top: 1px solid var(--line-dark);
+    background: var(--stage);
+    color: var(--stage-text);
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 22px 32px;
+  }
+
+  .footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .footer-brand img {
+    width: 28px;
+    height: 28px;
+  }
+
+  .footer-name {
+    margin: 0;
+    color: var(--stage-text);
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .footer-tag {
+    margin: 2px 0 0;
+    color: var(--stage-text-3);
+    font-size: 0.7rem;
+    line-height: 1.4;
+  }
+
+  .footer-note {
+    flex: 1 1 320px;
+    margin: 0;
+    color: var(--stage-text-3);
+    font-size: 0.67rem;
+    line-height: 1.75;
+    text-align: center;
+  }
+
+  .footer-links {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: var(--stage-text-2);
+    font-size: 0.72rem;
+  }
+
+  .footer-links a {
+    padding: 8px 0;
+    transition: color 160ms ease;
+  }
+
+  .footer-links a:hover {
+    color: var(--stage-text);
+  }
+
+  @media (max-width: 700px) {
+    .footer-note {
+      text-align: left;
+    }
+  }
+</style>

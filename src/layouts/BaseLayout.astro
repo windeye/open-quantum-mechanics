@@ -5,11 +5,13 @@ import 'katex/dist/katex.min.css';
 interface Props {
   title: string;
   description?: string;
+  noindex?: boolean;
 }
 
 const {
   title,
   description = '量子阶梯：把量子力学从直觉、推导一路讲到现实应用。',
+  noindex = false,
 } = Astro.props;
 ---
 
@@ -21,6 +23,7 @@ const {
     <meta name="description" content={description} />
     <meta name="theme-color" content="#05070d" />
     <meta name="color-scheme" content="dark light" />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
   </head>

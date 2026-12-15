@@ -1,0 +1,322 @@
+---
+import { chapters, specialTopics, toolbox, volumes } from '../data/curriculum';
+
+interface Props {
+  currentSlug?: string;
+  currentTopicSlug?: string;
+}
+
+const { currentSlug, currentTopicSlug } = Astro.props;
+const activeChapter = chapters.find((chapter) => chapter.slug === currentSlug);
+const activeTopic = specialTopics.find((topic) => topic.slug === currentTopicSlug);
+const currentVolume =
+  activeChapter?.volume ?? volumes.find((volume) => volume.number === activeTopic?.volume);
+---
+
+<nav class="book-sidebar" aria-label="全书目录">
+  <div class="sidebar-head">
+    <a class="sidebar-home" href="/lessons">
+      <span class="sidebar-home-label">全书目录</span>
+      <span class="sidebar-home-count">{volumes.length} 卷 · {chapters.length} 章</span>
+    </a>
+  </div>
+
+  <div class="sidebar-volumes">
+    {
+      volumes.map((volume) => (
+        <details
+          class="sidebar-volume"
+          open={currentVolume ? currentVolume.number === volume.number : false}
+        >
+          <summary>
+            <span class="sidebar-volume-label">{volume.label}</span>
+            <span class="sidebar-volume-title">{volume.title}</span>
+          </summary>
+          <ol class="sidebar-chapters">
+            {volume.chapters.map((chapter) => (
+              <li>
+                <a
+                  class:list={[
+                    'sidebar-chapter',
+                    { 'is-current': chapter.slug === currentSlug },
+                  ]}
+                  href={`/lessons/${chapter.slug}`}
+                  aria-current={chapter.slug === currentSlug ? 'page' : undefined}
+                >
+                  <span class="sidebar-chapter-code">{chapter.code}</span>
+                  <span class="sidebar-chapter-title">{chapter.title}</span>
+                  {chapter.extended && <span class="sidebar-chapter-tag">扩展</span>}
+                  {chapter.status === 'sample' && (
+                    <span class="sidebar-chapter-sample">样片</span>
+                  )}
+                </a>
+              </li>
+            ))}
+            {
+              specialTopics
+                .filter((topic) => topic.volume === volume.number)
+                .map((topic) => (
+                  <li>
+                    <a
+                      class:list={[
+                        'sidebar-chapter',
+                        'sidebar-chapter--topic',
+                        { 'is-current': topic.slug === currentTopicSlug },
+                      ]}
+                      href={`/topics/${topic.slug}`}
+                      aria-current={topic.slug === currentTopicSlug ? 'page' : undefined}
+                    >
+                      <span class="sidebar-chapter-code">专题</span>
+                      <span class="sidebar-chapter-title">{topic.title}</span>
+                    </a>
+                  </li>
+                ))
+            }
+          </ol>
+        </details>
+      ))
+    }
+  </div>
+
+  <div class="sidebar-foot">
+    <p class="sidebar-foot-label">工具箱</p>
+    <ul class="sidebar-toolbox">
+      {
+        toolbox.map((entry) => (
+          <li>
+            <span class="sidebar-toolbox-code">{entry.code}</span>
+            {entry.title}
+          </li>
+        ))
+      }
+    </ul>
+    <p class="sidebar-foot-note">T1–T5 页面待建，可在目录页查看内容范围。</p>
+  </div>
+</nav>
+
+<style>
+  .book-sidebar {
+    display: grid;
+    gap: 22px;
+    color: var(--ink-2);
+    font-size: 0.78rem;
+  }
+
+  .sidebar-head {
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line-light);
+  }
+
+  .sidebar-home {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 10px;
+  }
+
+  .sidebar-home-label {
+    color: var(--ink);
+    font-size: 0.86rem;
+    font-weight: 650;
+    letter-spacing: 0.01em;
+  }
+
+  .sidebar-home-count {
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.02em;
+  }
+
+  .sidebar-home:hover .sidebar-home-label {
+    color: var(--cyan-ink);
+  }
+
+  .sidebar-volumes {
+    display: grid;
+    gap: 3px;
+  }
+
+  .sidebar-volume {
+    border-bottom: 1px solid rgba(19, 24, 34, 0.07);
+  }
+
+  .sidebar-volume summary {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    padding: 9px 0;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .sidebar-volume summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .sidebar-volume summary::after {
+    margin-left: auto;
+    color: var(--ink-3);
+    content: "+";
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1;
+  }
+
+  .sidebar-volume[open] summary::after {
+    content: "−";
+  }
+
+  .sidebar-volume-label {
+    flex: 0 0 auto;
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 0.54rem;
+    letter-spacing: 0.05em;
+  }
+
+  .sidebar-volume-title {
+    color: var(--ink-2);
+    font-size: 0.73rem;
+    font-weight: 550;
+    line-height: 1.5;
+  }
+
+  .sidebar-chapters {
+    display: grid;
+    gap: 1px;
+    margin: 0 0 9px;
+    padding: 0 0 0 2px;
+    list-style: none;
+  }
+
+  .sidebar-chapter {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 4px 7px;
+    padding: 6px 7px 6px 5px;
+    border-left: 2px solid transparent;
+    border-radius: 0 6px 6px 0;
+    color: var(--ink-3);
+    line-height: 1.48;
+    transition:
+      color 140ms ease,
+      background-color 140ms ease,
+      border-color 140ms ease;
+  }
+
+  .sidebar-chapter:hover {
+    color: var(--ink);
+    background: rgba(19, 24, 34, 0.045);
+  }
+
+  .sidebar-chapter.is-current {
+    border-left-color: var(--cyan-strong);
+    background: var(--cyan-bg);
+    color: var(--ink);
+  }
+
+  .sidebar-chapter-code {
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.02em;
+  }
+
+  .sidebar-chapter.is-current .sidebar-chapter-code {
+    color: var(--cyan-ink);
+  }
+
+  .sidebar-chapter--topic {
+    margin-top: 5px;
+    border-left-color: rgba(185, 162, 255, 0.55);
+    background: var(--violet-bg);
+    color: var(--ink-2);
+  }
+
+  .sidebar-chapter--topic:hover {
+    border-left-color: var(--violet);
+    background: rgba(91, 68, 199, 0.11);
+    color: var(--ink);
+  }
+
+  .sidebar-chapter--topic .sidebar-chapter-code {
+    color: var(--violet-ink);
+  }
+
+  .sidebar-chapter--topic.is-current {
+    border-left-color: var(--violet-ink);
+    background: rgba(91, 68, 199, 0.14);
+    color: var(--ink);
+  }
+
+  .sidebar-chapter-title {
+    min-width: 0;
+    font-size: 0.7rem;
+  }
+
+  .sidebar-chapter-tag,
+  .sidebar-chapter-sample {
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-size: 0.45rem;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+
+  .sidebar-chapter-tag {
+    background: var(--amber-bg);
+    color: var(--amber-ink);
+  }
+
+  .sidebar-chapter-sample {
+    background: var(--mint-bg);
+    color: var(--mint-ink);
+  }
+
+  .sidebar-foot {
+    padding-top: 16px;
+    border-top: 1px solid var(--line-light);
+  }
+
+  .sidebar-foot-label {
+    margin: 0 0 8px;
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 0.54rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .sidebar-toolbox {
+    display: grid;
+    gap: 5px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sidebar-toolbox li {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    color: var(--ink-3);
+    font-size: 0.69rem;
+  }
+
+  .sidebar-toolbox-code {
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 0.54rem;
+  }
+
+  .sidebar-foot-note {
+    margin: 10px 0 0;
+    color: var(--ink-3);
+    font-size: 0.64rem;
+    line-height: 1.65;
+  }
+</style>
