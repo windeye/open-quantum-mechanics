@@ -11,6 +11,7 @@ import {
 } from '../../data/curriculum';
 
 const extendedCount = chapters.filter((chapter) => chapter.extended).length;
+const draftChapters = chapters.filter((chapter) => chapter.status === 'draft');
 ---
 
 <BaseLayout
@@ -30,14 +31,15 @@ const extendedCount = chapters.filter((chapter) => chapter.extended).length;
           </h1>
           <p class="toc-lede">
             七卷、四十三章，外加数学、理论与计算工具箱 T1–T5。每章预留统一的三轨页面：
-            直觉、推导、深入，再配上关系回链与现实连接；目录先行，正文从第一卷开始写入。
+            直觉、推导、深入，再配上关系回链与现实连接；目录先行，正文从第一卷开始，
+            L1 目前先建立了章节框架。
           </p>
         </div>
 
         <div class="toc-hero-side">
           <p class="toc-hero-note">
-            目录 v0.1 · 章节页与专题骨架已就位<br />
-            正文尚未开始写入
+            目录 v0.1 · {draftChapters.length > 0 ? `${draftChapters.map((chapter) => chapter.code).join('、')} 框架已建立` : '章节页与专题骨架已就位'}<br />
+            正文按主题逐节写入
           </p>
           <dl class="toc-stats">
             <div>
@@ -97,9 +99,13 @@ const extendedCount = chapters.filter((chapter) => chapter.extended).length;
         <div class="toc-status">
           <p class="toc-status-label">当前状态</p>
           <p>
+            {
+              draftChapters.length > 0
+                ? `${draftChapters.map((chapter) => chapter.code).join('、')} 已建立章节框架，正文将按主题逐节补全；`
+                : ''
+            }
             L9 已有一页 M0.5 样片；其余章节标记为「即将上线」，点击可查看统一的章节页面骨架。
-            章节正文（MDX）尚未写入，下一步从第一卷 L1 开始；第四卷新增跨卷专题
-            「元素周期表与量子力学」作为独立入口。
+            第四卷新增跨卷专题「元素周期表与量子力学」作为独立入口。
           </p>
         </div>
 
@@ -551,6 +557,11 @@ const extendedCount = chapters.filter((chapter) => chapter.extended).length;
     background: rgba(66, 196, 134, 0.07);
   }
 
+  .chapter-row.is-draft {
+    border-left-color: var(--amber);
+    background: rgba(242, 183, 92, 0.07);
+  }
+
   .chapter-code {
     padding-top: 0.22rem;
     color: var(--ink-3);
@@ -561,6 +572,10 @@ const extendedCount = chapters.filter((chapter) => chapter.extended).length;
 
   .chapter-row.is-sample .chapter-code {
     color: var(--mint-ink);
+  }
+
+  .chapter-row.is-draft .chapter-code {
+    color: var(--amber-ink);
   }
 
   .chapter-body {
@@ -625,6 +640,18 @@ const extendedCount = chapters.filter((chapter) => chapter.extended).length;
 
   .tag--planned {
     background: rgba(19, 24, 34, 0.03);
+  }
+
+  .tag--draft {
+    border-color: rgba(140, 82, 16, 0.18);
+    background: rgba(242, 183, 92, 0.13);
+    color: var(--amber-ink);
+  }
+
+  .tag--published {
+    border-color: rgba(8, 112, 140, 0.2);
+    background: var(--cyan-bg);
+    color: var(--cyan-ink);
   }
 
   .tag--extended {

@@ -1,5 +1,7 @@
 ---
 import BookLayout from '../../layouts/BookLayout.astro';
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
 import {
   adjacentChapters,
   chapters,
@@ -10,22 +12,31 @@ type ChapterWithVolume = (typeof chapters)[number];
 
 interface Props {
   chapter: ChapterWithVolume;
+  lesson?: CollectionEntry<'chapters'>;
   previous?: ChapterWithVolume;
   next?: ChapterWithVolume;
 }
 
-export function getStaticPaths() {
+export async function getStaticPaths() {
+  const lessonEntries = await getCollection('chapters');
+  const lessonsBySlug = new Map(lessonEntries.map((entry) => [entry.id, entry]));
+
   return chapters.map((chapter) => ({
     params: { slug: chapter.slug },
     props: {
       chapter,
+      lesson: lessonsBySlug.get(chapter.slug),
       ...adjacentChapters(chapter.slug),
     },
   }));
 }
 
-const { chapter, previous, next } = Astro.props;
+const { chapter, lesson, previous, next } = Astro.props;
 const isSample = chapter.status === 'sample';
+const renderResult = lesson ? await render(lesson) : undefined;
+const LessonContent = renderResult?.Content;
+const lessonHeadings =
+  renderResult?.headings.filter((heading) => heading.depth === 2 || heading.depth === 3) ?? [];
 
 const readingTracks = [
   {
@@ -65,7 +76,7 @@ const readingTracks = [
   title={`${chapter.code} ${chapter.title} · 量子阶梯`}
   description={`${chapter.code} ${chapter.title}：${chapter.summary}`}
   currentSlug={chapter.slug}
-  noindex
+  noindex={chapter.status !== 'published'}
   tag={`${chapter.code} · ${chapter.volume.label}`}
 >
   <article class="chapter">
@@ -94,6 +105,14 @@ const readingTracks = [
           {statusLabels[chapter.status]}
         </span>
         {
+          lesson?.data.minutes && (
+            <span class="meta-item">
+              <span class="meta-label">预计</span>
+              {lesson.data.minutes} 分钟
+            </span>
+          )
+        }
+        {
           chapter.extended && (
             <span class="meta-item meta-item--extended">
               <span class="meta-label">扩展章</span>
@@ -104,7 +123,27 @@ const readingTracks = [
       </div>
     </header>
 
-    <section class="chapter-placeholder" aria-labelledby="placeholder-title">
+    {
+      lesson && lesson.data.objectives.length > 0 && (
+        <section class="chapter-objectives" aria-labelledby="chapter-objectives-title">
+          <h2 id="chapter-objectives-title">本章目标</h2>
+          <ul>
+            {lesson.data.objectives.map((objective) => (
+              <li>{objective}</li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      LessonContent ? (
+        <div class="chapter-content">
+          <LessonContent />
+        </div>
+      ) : (
+        <div class="chapter-pending">
+          <section class="chapter-placeholder" aria-labelledby="placeholder-title">
       <p class="placeholder-label">页面骨架 · 正文未写</p>
       <h2 id="placeholder-title">
         {isSample ? 'L9 的样片目前仍在首页。' : '这一章还没有正文。'}
@@ -124,9 +163,9 @@ const readingTracks = [
           </a>
         )
       }
-    </section>
+          </section>
 
-    <section class="chapter-plan" aria-labelledby="plan-title">
+          <section class="chapter-plan" aria-labelledby="plan-title">
       <div class="plan-head">
         <p class="plan-kicker">CHAPTER TEMPLATE</p>
         <h2 id="plan-title">这一页将沿用的结构</h2>
@@ -149,7 +188,10 @@ const readingTracks = [
           ))
         }
       </ul>
-    </section>
+          </section>
+        </div>
+      )
+    }
 
     <nav class="chapter-nav" aria-label="相邻章节">
       {
@@ -182,6 +224,23 @@ const readingTracks = [
   </article>
 
   <div slot="rail">
+    {
+      lessonHeadings.length > 0 && (
+        <div class="rail-block">
+          <p class="rail-title">本章内容</p>
+          <nav class="rail-toc" aria-label="本章目录">
+            <ol>
+              {lessonHeadings.map((heading) => (
+                <li class:list={['rail-toc-item', `rail-toc-depth-${heading.depth}`]}>
+                  <a href={`#${heading.slug}`}>{heading.text}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </div>
+      )
+    }
+
     <div class="rail-block">
       <p class="rail-title">本章信息</p>
       <dl class="rail-meta">
@@ -201,6 +260,14 @@ const readingTracks = [
           <dt>状态</dt>
           <dd>{statusLabels[chapter.status]}</dd>
         </div>
+        {
+          lesson?.data.minutes && (
+            <div>
+              <dt>预计</dt>
+              <dd>{lesson.data.minutes} 分钟</dd>
+            </div>
+          )
+        }
       </dl>
     </div>
 
@@ -212,13 +279,17 @@ const readingTracks = [
       </a>
     </div>
 
-    <div class="rail-block">
-      <p class="rail-title">关系</p>
-      <p class="rail-text">
-        正文写入后，这里会显示等价、层级、有效、模型与边界五类关系，并与
-        <code>/atlas</code> 共用数据。
-      </p>
-    </div>
+    {
+      !LessonContent && (
+        <div class="rail-block">
+          <p class="rail-title">关系</p>
+          <p class="rail-text">
+            正文写入后，这里会显示等价、层级、有效、模型与边界五类关系，并与
+            <code>/atlas</code> 共用数据。
+          </p>
+        </div>
+      )
+    }
   </div>
 </BookLayout>
 
@@ -302,6 +373,38 @@ const readingTracks = [
     border-color: rgba(140, 82, 16, 0.18);
     background: rgba(242, 183, 92, 0.1);
     color: var(--amber-ink);
+  }
+
+  .chapter-objectives {
+    margin: 28px 0 0;
+    padding: 17px 20px 18px;
+    border: 1px solid rgba(8, 112, 140, 0.14);
+    border-left: 3px solid var(--cyan-strong);
+    border-radius: 4px 14px 14px 4px;
+    background: var(--cyan-bg);
+  }
+
+  .chapter-objectives h2 {
+    margin: 0 0 8px;
+    color: var(--cyan-ink);
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+  }
+
+  .chapter-objectives ul {
+    display: grid;
+    gap: 5px;
+    margin: 0;
+    padding-left: 1.1rem;
+    color: var(--ink-2);
+    font-size: 0.82rem;
+    line-height: 1.75;
+  }
+
+  .chapter-content {
+    margin-top: 30px;
   }
 
   .chapter-placeholder {
@@ -530,6 +633,30 @@ const readingTracks = [
     color: var(--ink-2);
     font-family: var(--font-mono);
     font-size: 0.62rem;
+  }
+
+  .rail-toc ol {
+    display: grid;
+    gap: 7px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rail-toc-item a {
+    color: var(--ink-2);
+    font-size: 0.69rem;
+    line-height: 1.55;
+    transition: color 140ms ease;
+  }
+
+  .rail-toc-item a:hover {
+    color: var(--ink);
+  }
+
+  .rail-toc-depth-3 {
+    padding-left: 10px;
+    border-left: 1px solid var(--line-light);
   }
 
   @media (max-width: 700px) {

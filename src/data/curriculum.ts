@@ -1,6 +1,6 @@
 export type Depth = 'A' | 'A/B' | 'B' | 'B/C' | 'C';
 
-export type ChapterStatus = 'sample' | 'planned';
+export type ChapterStatus = 'sample' | 'planned' | 'draft' | 'published';
 
 export interface Chapter {
   code: string;
@@ -53,8 +53,8 @@ export const volumes: Volume[] = [
         slug: 'old-physics-cracks',
         title: '旧物理的裂缝',
         depth: 'A',
-        summary: '黑体辐射、光电效应和分立光谱，如何把经典物理逼到墙角。',
-        status: 'planned',
+        summary: '黑体辐射、光电效应、原子稳定性与分立光谱，如何把经典物理逼到墙角。',
+        status: 'draft',
       },
       {
         code: 'L2',
@@ -513,6 +513,8 @@ export const chapters = volumes.flatMap((volume) =>
 export const statusLabels: Record<ChapterStatus, string> = {
   sample: '样片',
   planned: '即将上线',
+  draft: '写作中',
+  published: '已上线',
 };
 
 export function findChapter(slug: string) {

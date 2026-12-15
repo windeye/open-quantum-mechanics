@@ -39,6 +39,12 @@ describe('curriculum', () => {
     ]);
   });
 
+  it('tracks the first lesson framework as a draft', () => {
+    expect(chapters.filter((chapter) => chapter.status === 'draft').map((chapter) => chapter.code)).toEqual([
+      'L1',
+    ]);
+  });
+
   it('keeps special topics linked to existing chapters without changing chapter numbering', () => {
     const periodicTable = specialTopics.find((topic) => topic.slug === 'periodic-table');
     const chapterCodes = new Set(chapters.map((chapter) => chapter.code));
