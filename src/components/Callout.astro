@@ -1,0 +1,20 @@
+---
+interface Props {
+  type: 'intuition' | 'derivation' | 'deep' | 'application';
+  label: string;
+  title?: string;
+  id?: string;
+}
+
+const { type, label, title, id } = Astro.props;
+---
+
+<aside class:list={['callout', `callout--${type}`]} id={id}>
+  <div class="callout-head">
+    <p class="callout-label">{label}</p>
+    {title && <h3 class="callout-title">{title}</h3>}
+  </div>
+  <div class="callout-body">
+    <slot />
+  </div>
+</aside>

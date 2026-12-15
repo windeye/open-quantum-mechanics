@@ -1,0 +1,24 @@
+---
+import katex from 'katex';
+
+interface Props {
+  formula: string;
+  display?: boolean;
+}
+
+const { formula, display = false } = Astro.props;
+const html = katex.renderToString(formula, {
+  displayMode: display,
+  throwOnError: false,
+  strict: 'ignore',
+  trust: false,
+});
+---
+
+{
+  display ? (
+    <div class="math-display" set:html={html} />
+  ) : (
+    <span class="math-inline" set:html={html} />
+  )
+}

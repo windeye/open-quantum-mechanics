@@ -1,0 +1,807 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import Callout from '../components/Callout.astro';
+import Formula from '../components/Math.astro';
+import BlochStage from '../components/BlochStage';
+---
+
+<BaseLayout
+  title="量子阶梯 · 从一枚自旋到一张 MRI"
+  description="量子阶梯 M0.5 风格样片：用一只可拖动的布洛赫球和一段自旋-1/2 样章，验证纸面阅读、深色舞台与现实应用的结合。"
+>
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container">
+        <SiteHeader />
+
+        <div class="hero-inner">
+          <div class="hero-copy">
+            <p class="hero-kicker">
+              <span class="hero-kicker-line" aria-hidden="true"></span>
+              QUANTUM LADDER · 交互式量子力学
+            </p>
+
+            <h1 id="hero-title">
+              从一枚自旋，<br />
+              <span class="hero-grad">到一张 MRI。</span>
+            </h1>
+
+            <p class="hero-lede">
+              量子力学不该停在公式里。转动这只布洛赫球，看一个自旋如何在磁场中进动；
+              再往下读，用同一套振幅和概率，解释医院里的 MRI 为什么需要 3 特斯拉。
+            </p>
+
+            <div class="hero-actions">
+              <a class="btn btn--light" href="#sample">
+                阅读样章
+                <span class="btn-arrow" aria-hidden="true">↓</span>
+              </a>
+              <a class="btn btn--ghost" href="#stage">看 3D 舞台</a>
+            </div>
+
+            <ul class="hero-tracks" aria-label="本页涉及的阅读层次">
+              <li><span class="track-dot track-dot--intuition" aria-hidden="true"></span>直觉</li>
+              <li><span class="track-dot track-dot--derivation" aria-hidden="true"></span>推导</li>
+              <li><span class="track-dot track-dot--deep" aria-hidden="true"></span>深入</li>
+              <li><span class="track-dot track-dot--application" aria-hidden="true"></span>现实连接</li>
+            </ul>
+          </div>
+
+          <div class="hero-art" id="stage">
+            <BlochStage client:load />
+            <noscript>
+              <p class="noscript-note">3D 舞台需要 JavaScript；下面的正文仍然可以阅读。</p>
+            </noscript>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="paper" id="sample" aria-labelledby="sample-title">
+      <div class="container paper-container">
+        <header class="paper-head">
+          <p class="paper-eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            SAMPLE EXCERPT · L9 · 自旋与量子比特
+          </p>
+          <h2 id="sample-title">藏在磁场里的自旋</h2>
+
+          <div class="entry">
+            <span class="entry-label">现实入口</span>
+            <p class="entry-question">
+              做一次 3 T 的 MRI，为什么质子“回应”的射频大约是 128 MHz？
+            </p>
+          </div>
+
+          <p class="paper-lede">
+            躺进 MRI 时，机器并不是在给器官“拍照”。它读取的是体内氢原子核——质子——
+            的自旋在磁场中的集体行为。把这台机器拆到最底层，你会遇到一个只有两个基矢的量子系统。
+          </p>
+        </header>
+
+        <div class="paper-layout">
+          <article class="prose">
+            <p>
+              自旋-1/2 是量子力学里最小的非平凡系统。它只有两个基矢，却已经装下了叠加、相位、
+              测量和进动这四件事。下面从一根球面上的箭头开始，最后会落回医院里的那台机器。
+            </p>
+
+            <Callout
+              type="intuition"
+              label="直觉"
+              title="先把它想成一根箭头"
+              id="intuition"
+            >
+              <p>
+                自旋-1/2 的纯态可以画在布洛赫球上：北极是 <Formula formula={String.raw`|0\rangle`} />，
+                南极是 <Formula formula={String.raw`|1\rangle`} />，球面上的其他点都是二者的叠加。
+                箭头的位置由两个角度决定——极角 <Formula formula={String.raw`\theta`} /> 从北极量起，
+                方位角 <Formula formula={String.raw`\phi`} /> 绕 <Formula formula={String.raw`z`} /> 轴旋转。
+              </p>
+              <p>
+                先把这个图像当作地图，而不是机械模型：箭头不是一根真正在转的小磁针。
+                它是否“指向”某个方向，要由测量来回答。
+              </p>
+            </Callout>
+
+            <blockquote class="pullquote">
+              同一个态，沿 <Formula formula={String.raw`z`} /> 测量只有两个答案；
+              换一个方向，概率却可以是任意数。
+            </blockquote>
+
+            <Callout
+              type="derivation"
+              label="推导"
+              title="从两个振幅到两条概率"
+              id="derivation"
+            >
+              <p>任意纯态可以写成：</p>
+              <Formula
+                display
+                formula={String.raw`|\psi\rangle=\cos\frac{\theta}{2}\,|0\rangle+e^{i\phi}\sin\frac{\theta}{2}\,|1\rangle`}
+              />
+
+              <p>
+                其中 <Formula formula={String.raw`\theta\in[0,\pi]`} />，
+                <Formula formula={String.raw`\phi\in[0,2\pi)`} />。
+                沿 <Formula formula={String.raw`z`} /> 轴测量时，只有
+                <Formula formula={String.raw`|0\rangle`} /> 和
+                <Formula formula={String.raw`|1\rangle`} /> 两种结果。概率等于对应振幅的模平方：
+              </p>
+
+              <Formula
+                display
+                formula={String.raw`P_0=\left|\cos\frac{\theta}{2}\right|^2=\cos^2\frac{\theta}{2}`}
+              />
+              <Formula
+                display
+                formula={String.raw`P_1=\left|e^{i\phi}\sin\frac{\theta}{2}\right|^2=\sin^2\frac{\theta}{2}`}
+              />
+
+              <p>
+                把两个角度放到球上：<Formula formula={String.raw`\theta`} /> 决定两条概率条；
+                <Formula formula={String.raw`\phi`} /> 完全不出现在
+                <Formula formula={String.raw`z`} /> 测量里。页面上的舞台正好展示了这件事：
+                拖动 <Formula formula={String.raw`\theta`} />，箭头离开极点，概率条随之改变；
+                只让 <Formula formula={String.raw`\phi`} /> 变化，箭头绕
+                <Formula formula={String.raw`z`} /> 轴旋转，概率条保持不动。
+              </p>
+            </Callout>
+
+            <Callout
+              type="deep"
+              label="深入"
+              title="φ 会在别的方向上现身"
+              id="deep"
+            >
+              <p>
+                <Formula formula={String.raw`\phi`} /> 不影响
+                <Formula formula={String.raw`z`} /> 测量，却决定了自旋在
+                <Formula formula={String.raw`xy`} /> 平面里的朝向。沿
+                <Formula formula={String.raw`+x`} /> 方向测量自旋时，得到
+                <Formula formula={String.raw`+\hbar/2`} /> 的概率是：
+              </p>
+
+              <Formula
+                display
+                formula={String.raw`P_{+x}=\frac{1+\sin\theta\cos\phi}{2}`}
+              />
+
+              <p>
+                取 <Formula formula={String.raw`\theta=90^\circ`} />：
+                <Formula formula={String.raw`\phi=0^\circ`} /> 时这个概率为 1，
+                <Formula formula={String.raw`\phi=180^\circ`} /> 时为 0。
+                两个态在 <Formula formula={String.raw`z`} /> 基下的概率完全相同，只是相对相位不同；
+                换一个测量方向，它们就完全区分开。相对相位是物理的，整体相位不是。
+              </p>
+            </Callout>
+
+            <Callout
+              type="application"
+              label="现实连接"
+              title="MRI：在 3 特斯拉的磁场里读自旋"
+              id="mri"
+            >
+              <div class="app-meta">
+                <span class="app-status">已商用 · 医学影像</span>
+                <span class="app-scope">自旋-1/2 → 拉莫尔进动</span>
+              </div>
+
+              <p>
+                医院里的 MRI 用的正是这种两态系统，只不过主角变成了人体水分子中的质子。
+                强磁场定义一个量子化轴，并使质子的自旋能级分裂；射频脉冲把磁化矢量推离平衡，
+                随后它以拉莫尔频率绕磁场进动。线圈接收到的，就是这团进动磁化在弛豫过程中的信号。
+              </p>
+
+              <Formula
+                display
+                formula={String.raw`f=\frac{\gamma}{2\pi}B_0,\qquad \frac{\gamma}{2\pi}\approx 42.58\,\mathrm{MHz/T}`}
+              />
+
+              <div class="app-facts">
+                <div class="app-fact">
+                  <span class="app-fact-label">机制</span>
+                  <p class="app-fact-text">
+                    自旋-1/2 · 拉莫尔进动 · 射频共振 · 弛豫
+                  </p>
+                </div>
+                <div class="app-fact">
+                  <span class="app-fact-label">数量级</span>
+                  <p class="app-fact-text">
+                    3 T 时约 128 MHz；1 mm³ 水约含
+                    <Formula formula={String.raw`10^{20}`} /> 个质子。
+                  </p>
+                </div>
+                <div class="app-fact">
+                  <span class="app-fact-label">边界</span>
+                  <p class="app-fact-text">
+                    布洛赫球描述单个纯态；MRI 测的是宏观系综，还需要梯度场做空间编码、
+                    射频工程与图像重建。
+                  </p>
+                </div>
+              </div>
+
+              <p class="app-caveat">
+                MRI 不是量子计算机。这里使用的是自旋与磁共振，不是量子比特的门操作；
+                把它叫作“量子医疗”只会掩盖真正的工程内容。
+              </p>
+            </Callout>
+
+            <p class="closing-line">
+              把这一页压成一句话：一个小小的两态系统，加上相位，长成了布洛赫球；
+              把约 <Formula formula={String.raw`10^{20}`} /> 个这样的系统放进
+              <Formula formula={String.raw`3\,\mathrm{T}`} /> 的磁场，长成了 MRI。
+            </p>
+          </article>
+
+          <aside class="rail" aria-label="本页阅读轨道">
+            <p class="rail-title">本页结构</p>
+            <ol class="rail-list">
+              <li>
+                <a href="#intuition">
+                  <span class="track-dot track-dot--intuition" aria-hidden="true"></span>
+                  直觉 · 球面上的箭头
+                </a>
+              </li>
+              <li>
+                <a href="#derivation">
+                  <span class="track-dot track-dot--derivation" aria-hidden="true"></span>
+                  推导 · 振幅与概率
+                </a>
+              </li>
+              <li>
+                <a href="#deep">
+                  <span class="track-dot track-dot--deep" aria-hidden="true"></span>
+                  深入 · 相位的现身
+                </a>
+              </li>
+              <li>
+                <a href="#mri">
+                  <span class="track-dot track-dot--application" aria-hidden="true"></span>
+                  现实连接 · MRI
+                </a>
+              </li>
+            </ol>
+
+            <div class="rail-note">
+              <p class="rail-note-title">这张样片在验证什么</p>
+              <p>
+                深色舞台里的实时 3D、纸面上的数学排版，以及一条从自旋到 MRI 的现实连接。
+                它是 M0.5 风格样片，只展示 L9 的一个片段。
+              </p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="/favicon.svg" alt="" width="28" height="28" />
+        <div>
+          <p class="footer-name">量子阶梯</p>
+          <p class="footer-tag">一层一层，走进量子世界。</p>
+        </div>
+      </div>
+
+      <p class="footer-note">
+        M0.5 风格样片 · 布洛赫球由 Three.js 实时渲染 · 公式由 KaTeX 排版<br />
+        完整课程、双缝实验台与学习进度尚未接入。
+      </p>
+
+      <a class="footer-top" href="#top">
+        回到顶部
+        <span aria-hidden="true">↑</span>
+      </a>
+    </div>
+  </footer>
+</BaseLayout>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-bottom: clamp(56px, 8vw, 92px);
+    background:
+      radial-gradient(720px 520px at 77% 31%, rgba(111, 224, 255, 0.13), transparent 65%),
+      radial-gradient(620px 520px at 8% 96%, rgba(185, 162, 255, 0.09), transparent 72%),
+      linear-gradient(180deg, #05070d 0%, #070c17 58%, #05070d 100%);
+  }
+
+  .hero::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(rgba(239, 244, 255, 0.038) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(239, 244, 255, 0.038) 1px, transparent 1px);
+    background-size: 72px 72px;
+    content: "";
+    mask-image: radial-gradient(ellipse 78% 72% at 50% 46%, black 0%, transparent 88%);
+    -webkit-mask-image: radial-gradient(
+      ellipse 78% 72% at 50% 46%,
+      black 0%,
+      transparent 88%
+    );
+    pointer-events: none;
+  }
+
+  .hero > .container {
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    align-items: center;
+    gap: clamp(34px, 5vw, 78px);
+    padding-top: clamp(38px, 5.5vw, 66px);
+  }
+
+  .hero-copy {
+    max-width: 620px;
+    animation: hero-rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .hero-art {
+    width: 100%;
+    max-width: 560px;
+    justify-self: end;
+    animation: hero-rise 760ms 100ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .hero-kicker {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 1.35rem;
+    color: var(--stage-text-3);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 500;
+    letter-spacing: 0.13em;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+
+  .hero-kicker-line {
+    width: 28px;
+    height: 1px;
+    flex: 0 0 28px;
+    background: var(--cyan);
+    opacity: 0.8;
+  }
+
+  .hero h1 {
+    margin: 0;
+    color: #f5f9ff;
+    font-size: clamp(2.75rem, 6.4vw, 5.2rem);
+    font-weight: 650;
+    letter-spacing: -0.045em;
+    line-height: 1.06;
+  }
+
+  .hero-grad {
+    color: #c9f5ff;
+  }
+
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    .hero-grad {
+      background-image: linear-gradient(
+        100deg,
+        #e2fbff 0%,
+        #6fe0ff 42%,
+        #f2b75c 108%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+    }
+  }
+
+  .hero-lede {
+    max-width: 35rem;
+    margin: 1.55rem 0 0;
+    color: var(--stage-text-2);
+    font-size: clamp(0.96rem, 1.1vw, 1.04rem);
+    line-height: 1.9;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 1.9rem;
+  }
+
+  .hero-tracks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin: 1.7rem 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--stage-text-3);
+    font-size: 0.72rem;
+    letter-spacing: 0.02em;
+  }
+
+  .hero-tracks li {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .noscript-note {
+    margin: 12px 4px 0;
+    color: var(--stage-text-3);
+    font-size: 0.75rem;
+    line-height: 1.6;
+  }
+
+  /* 纸面阅读 ------------------------------------------------------------ */
+
+  .paper {
+    position: relative;
+    padding: clamp(72px, 9vw, 126px) 0 clamp(82px, 10vw, 138px);
+    overflow: hidden;
+    background-color: var(--paper);
+    color: var(--ink);
+  }
+
+  .paper::before {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 14% 0%, rgba(255, 255, 255, 0.55), transparent 34%),
+      radial-gradient(circle at 100% 96%, rgba(228, 219, 200, 0.5), transparent 42%);
+    content: "";
+    pointer-events: none;
+  }
+
+  .paper-container {
+    position: relative;
+    z-index: 1;
+    width: min(1060px, calc(100% - 64px));
+  }
+
+  .paper-head {
+    max-width: 840px;
+    margin-bottom: clamp(38px, 5vw, 58px);
+    padding-bottom: clamp(30px, 4vw, 42px);
+    border-bottom: 1px solid var(--line-light);
+  }
+
+  .paper-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 1.15rem;
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 500;
+    letter-spacing: 0.11em;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+
+  .eyebrow-dot {
+    width: 6px;
+    height: 6px;
+    flex: 0 0 6px;
+    border-radius: 50%;
+    background: var(--mint-strong);
+    box-shadow: 0 0 0 4px rgba(66, 196, 134, 0.13);
+  }
+
+  .paper h2 {
+    max-width: 15ch;
+    margin: 0;
+    color: var(--ink);
+    font-size: clamp(2.25rem, 4.6vw, 3.7rem);
+    font-weight: 650;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+  }
+
+  .entry {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 18px;
+    align-items: start;
+    max-width: 760px;
+    margin-top: clamp(24px, 3vw, 34px);
+    padding-left: 18px;
+    border-left: 2px solid var(--mint-strong);
+  }
+
+  .entry-label {
+    padding-top: 0.3rem;
+    color: var(--mint-ink);
+    font-family: var(--font-mono);
+    font-size: 0.63rem;
+    font-weight: 600;
+    letter-spacing: 0.11em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .entry-question {
+    margin: 0;
+    color: var(--ink);
+    font-size: clamp(1.02rem, 1.5vw, 1.25rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.65;
+  }
+
+  .paper-lede {
+    max-width: 47rem;
+    margin: 1.7rem 0 0;
+    color: var(--ink-2);
+    font-size: clamp(0.98rem, 1.05vw, 1.05rem);
+    line-height: 1.92;
+  }
+
+  .paper-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 740px) 190px;
+    align-items: start;
+    justify-content: start;
+    column-gap: clamp(36px, 6vw, 88px);
+  }
+
+  .prose {
+    min-width: 0;
+    color: var(--ink-2);
+    font-size: 1.02rem;
+    line-height: 1.92;
+  }
+
+  .prose > p {
+    margin: 0 0 1.25rem;
+  }
+
+  .prose strong {
+    color: var(--ink);
+    font-weight: 650;
+  }
+
+  .pullquote {
+    max-width: 36rem;
+    margin: 2.15rem 0;
+    padding: 0 0 0 22px;
+    border-left: 2px solid var(--amber);
+    color: var(--ink);
+    font-size: clamp(1.12rem, 1.7vw, 1.32rem);
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    line-height: 1.65;
+  }
+
+  .closing-line {
+    margin-top: 2rem;
+    padding-top: 1.3rem;
+    border-top: 1px solid var(--line-light);
+    color: var(--ink-2);
+  }
+
+  .rail {
+    position: sticky;
+    top: 30px;
+    align-self: start;
+    padding-top: 4px;
+  }
+
+  .rail-title {
+    margin: 0 0 16px;
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 500;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  .rail-list {
+    display: grid;
+    gap: 11px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rail-list a {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--ink-2);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    transition: color 160ms ease;
+  }
+
+  .rail-list a:hover {
+    color: var(--ink);
+  }
+
+  .rail-note {
+    margin-top: 30px;
+    padding: 14px 14px 15px;
+    border-left: 2px solid rgba(19, 24, 34, 0.15);
+    border-radius: 0 13px 13px 0;
+    background: rgba(255, 255, 255, 0.34);
+  }
+
+  .rail-note-title {
+    margin: 0 0 7px;
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 0.57rem;
+    font-weight: 500;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+  }
+
+  .rail-note p:last-child {
+    margin: 0;
+    color: var(--ink-3);
+    font-size: 0.75rem;
+    line-height: 1.75;
+  }
+
+  /* 页脚 ---------------------------------------------------------------- */
+
+  .site-footer {
+    padding: 44px 0 48px;
+    border-top: 1px solid var(--line-dark);
+    background: var(--stage);
+    color: var(--stage-text);
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 22px 32px;
+  }
+
+  .footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .footer-brand img {
+    width: 28px;
+    height: 28px;
+  }
+
+  .footer-name {
+    margin: 0;
+    color: var(--stage-text);
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .footer-tag {
+    margin: 2px 0 0;
+    color: var(--stage-text-3);
+    font-size: 0.7rem;
+    line-height: 1.4;
+  }
+
+  .footer-note {
+    flex: 1 1 280px;
+    margin: 0;
+    color: var(--stage-text-3);
+    font-size: 0.67rem;
+    line-height: 1.75;
+    text-align: center;
+  }
+
+  .footer-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 0;
+    color: var(--stage-text-2);
+    font-size: 0.72rem;
+    transition: color 160ms ease;
+  }
+
+  .footer-top:hover {
+    color: var(--stage-text);
+  }
+
+  @media (max-width: 1024px) {
+    .paper-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .rail {
+      display: none;
+    }
+
+    .paper h2 {
+      max-width: 18ch;
+    }
+  }
+
+  @media (max-width: 980px) {
+    .hero-inner {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 38px;
+      padding-top: 34px;
+    }
+
+    .hero-copy {
+      max-width: 680px;
+    }
+
+    .hero-art {
+      max-width: 640px;
+      justify-self: stretch;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .hero {
+      padding-bottom: 58px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.55rem, 12.5vw, 3.5rem);
+    }
+
+    .hero-actions .btn {
+      flex: 1 1 160px;
+    }
+
+    .paper-container {
+      width: min(1060px, calc(100% - 40px));
+    }
+
+    .entry {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 7px;
+    }
+
+    .entry-label {
+      padding-top: 0;
+    }
+
+    .footer-note {
+      text-align: left;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-copy,
+    .hero-art {
+      animation: none;
+    }
+  }
+</style>
