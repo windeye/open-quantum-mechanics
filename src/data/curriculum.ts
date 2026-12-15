@@ -2,6 +2,12 @@ export type Depth = 'A' | 'A/B' | 'B' | 'B/C' | 'C';
 
 export type ChapterStatus = 'sample' | 'planned' | 'draft' | 'published';
 
+export interface ChapterSection {
+  title: string;
+  /** 已写入正文的小节，可链接到章节页内的标题锚点。 */
+  anchor?: string;
+}
+
 export interface Chapter {
   code: string;
   slug: string;
@@ -9,6 +15,7 @@ export interface Chapter {
   depth: Depth;
   summary: string;
   status: ChapterStatus;
+  sections?: ChapterSection[];
   /** 扩展章可跳过，不影响主线理解。 */
   extended?: boolean;
 }
@@ -55,6 +62,14 @@ export const volumes: Volume[] = [
         depth: 'A',
         summary: '黑体辐射、光电效应、原子稳定性与分立光谱：经典物理为什么无法解释这四类现象。',
         status: 'draft',
+        sections: [
+          { title: '黑体辐射', anchor: '1-黑体辐射' },
+          { title: '光电效应' },
+          { title: '原子稳定性与分立光谱' },
+          { title: '低温比热' },
+          { title: '康普顿散射' },
+          { title: '旧量子论的边界' },
+        ],
       },
       {
         code: 'L2',

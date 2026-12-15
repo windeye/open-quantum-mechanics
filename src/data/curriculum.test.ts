@@ -45,6 +45,22 @@ describe('curriculum', () => {
     ]);
   });
 
+  it('gives L1 a linked two-level outline for the written section', () => {
+    const firstLesson = chapters.find((chapter) => chapter.code === 'L1');
+
+    expect(firstLesson?.sections?.map((section) => section.title)).toEqual([
+      '黑体辐射',
+      '光电效应',
+      '原子稳定性与分立光谱',
+      '低温比热',
+      '康普顿散射',
+      '旧量子论的边界',
+    ]);
+    expect(
+      firstLesson?.sections?.filter((section) => section.anchor).map((section) => section.anchor),
+    ).toEqual(['1-黑体辐射']);
+  });
+
   it('keeps special topics linked to existing chapters without changing chapter numbering', () => {
     const periodicTable = specialTopics.find((topic) => topic.slug === 'periodic-table');
     const chapterCodes = new Set(chapters.map((chapter) => chapter.code));

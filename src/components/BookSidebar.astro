@@ -53,6 +53,29 @@ const currentVolume =
                     <span class="sidebar-chapter-draft">写作中</span>
                   )}
                 </a>
+                {chapter.slug === currentSlug && chapter.sections?.length ? (
+                  <ol class="sidebar-sections" aria-label={`${chapter.code} 小节`}>
+                    {chapter.sections.map((section, index) => (
+                      <li>
+                        {section.anchor ? (
+                          <a
+                            class="sidebar-section"
+                            href={`/lessons/${chapter.slug}#${section.anchor}`}
+                          >
+                            <span class="sidebar-section-index">{index + 1}</span>
+                            <span class="sidebar-section-title">{section.title}</span>
+                          </a>
+                        ) : (
+                          <span class="sidebar-section sidebar-section--pending">
+                            <span class="sidebar-section-index">{index + 1}</span>
+                            <span class="sidebar-section-title">{section.title}</span>
+                            <span class="sidebar-section-status">待写</span>
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ol>
+                ) : null}
               </li>
             ))}
             {
@@ -284,6 +307,61 @@ const currentVolume =
   .sidebar-chapter-draft {
     background: var(--amber-bg);
     color: var(--amber-ink);
+  }
+
+  .sidebar-sections {
+    display: grid;
+    gap: 1px;
+    margin: 2px 0 8px 30px;
+    padding: 0 0 0 8px;
+    border-left: 1px solid var(--line-light);
+    list-style: none;
+  }
+
+  .sidebar-section {
+    display: grid;
+    grid-template-columns: 14px minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 4px 6px;
+    padding: 4px 6px 4px 2px;
+    border-radius: 4px;
+    color: var(--ink-2);
+    line-height: 1.45;
+    transition:
+      color 140ms ease,
+      background-color 140ms ease;
+  }
+
+  a.sidebar-section:hover {
+    color: var(--ink);
+    background: rgba(19, 24, 34, 0.045);
+  }
+
+  .sidebar-section--pending {
+    color: var(--ink-3);
+  }
+
+  .sidebar-section-index {
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 0.48rem;
+    letter-spacing: 0.02em;
+  }
+
+  .sidebar-section-title {
+    min-width: 0;
+    font-size: 0.65rem;
+  }
+
+  .sidebar-section-status {
+    padding: 1px 4px;
+    border-radius: 3px;
+    background: var(--amber-bg);
+    color: var(--amber-ink);
+    font-family: var(--font-mono);
+    font-size: 0.43rem;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
   }
 
   .sidebar-foot {
