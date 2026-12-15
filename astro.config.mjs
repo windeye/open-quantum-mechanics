@@ -8,6 +8,9 @@ import rehypeKatex from 'rehype-katex';
 
 export default defineConfig({
   site: 'https://open-quantum-mechanics.example',
+  redirects: {
+    '/': '/lessons',
+  },
   devToolbar: { enabled: false },
   integrations: [react(), mdx()],
   markdown: {

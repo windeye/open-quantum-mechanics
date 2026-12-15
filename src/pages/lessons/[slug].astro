@@ -32,7 +32,6 @@ export async function getStaticPaths() {
 }
 
 const { chapter, lesson, previous, next } = Astro.props;
-const isSample = chapter.status === 'sample';
 const renderResult = lesson ? await render(lesson) : undefined;
 const LessonContent = renderResult?.Content;
 const lessonHeadings =
@@ -145,24 +144,10 @@ const readingTracks = [
         <div class="chapter-pending">
           <section class="chapter-placeholder" aria-labelledby="placeholder-title">
       <p class="placeholder-label">页面骨架 · 正文未写</p>
-      <h2 id="placeholder-title">
-        {isSample ? 'L9 的样片目前仍在首页。' : '这一章还没有正文。'}
-      </h2>
+      <h2 id="placeholder-title">这一章还没有正文。</h2>
       <p>
-        {
-          isSample
-            ? '首页保留了一页从布洛赫球到 MRI 的 M0.5 样片；完整的 L9 章节页会在正文写入时替换这个占位页。'
-            : '章节页的导航、元信息、三轨结构、关系回链、现实连接与自测位置已经预留，正文会在 M1 起逐章写入。'
-        }
+        章节页的导航、元信息、三轨结构、关系回链、现实连接与自测位置已经预留，正文会按主题逐节写入。
       </p>
-      {
-        isSample && (
-          <a class="placeholder-link" href="/#sample">
-            阅读 L9 样片
-            <span aria-hidden="true">→</span>
-          </a>
-        )
-      }
           </section>
 
           <section class="chapter-plan" aria-labelledby="plan-title">
@@ -437,21 +422,6 @@ const readingTracks = [
     color: var(--ink-2);
     font-size: 0.85rem;
     line-height: 1.85;
-  }
-
-  .placeholder-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    margin-top: 14px;
-    padding: 7px 0;
-    color: var(--mint-ink);
-    font-size: 0.8rem;
-    font-weight: 600;
-  }
-
-  .placeholder-link:hover {
-    color: var(--ink);
   }
 
   .chapter-plan {

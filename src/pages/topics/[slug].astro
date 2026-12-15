@@ -33,7 +33,7 @@ const relatedChapters = topic.relatedChapters.flatMap((code) => {
   title={`${topic.title} · Open Quantum Mechanics`}
   description={topic.summary}
   currentTopicSlug={topic.slug}
-  noindex={topic.status !== 'sample'}
+  noindex={topic.status !== 'published'}
   tag={`跨卷专题 · ${volume?.label ?? `第${topic.volume}卷`}`}
 >
   <article class="topic">

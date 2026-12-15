@@ -20,7 +20,7 @@ const draftChapters = chapters.filter((chapter) => chapter.status === 'draft');
 >
   <div class="toc-top">
     <div class="container">
-      <SiteHeader context="book" active="lessons" tag="M1 · 全书目录" compact />
+      <SiteHeader active="lessons" tag="M1 · 全书目录" compact />
 
       <header class="toc-hero">
         <div class="toc-hero-copy">
@@ -104,7 +104,7 @@ const draftChapters = chapters.filter((chapter) => chapter.status === 'draft');
                 ? `${draftChapters.map((chapter) => chapter.code).join('、')} 已建立章节框架，正文将按主题逐节补全；`
                 : ''
             }
-            L9 已有一页 M0.5 样片；其余章节标记为「即将上线」，点击可查看统一的章节页面骨架。
+            其余章节标记为「即将上线」，点击可查看统一的章节页面骨架。
             第四卷新增跨卷专题「元素周期表与量子力学」作为独立入口。
           </p>
         </div>
@@ -215,7 +215,7 @@ const draftChapters = chapters.filter((chapter) => chapter.status === 'draft');
     </div>
   </div>
 
-  <SiteFooter note="M1 · 全书目录与章节页骨架已就位 · L9 保留样片 · 正文从第一卷开始写入" />
+  <SiteFooter note="M1 · 全书目录与章节页骨架已就位 · 正文从第一卷开始写入" />
 </BaseLayout>
 
 <style>
@@ -552,11 +552,6 @@ const draftChapters = chapters.filter((chapter) => chapter.status === 'draft');
     border-left-color: var(--ink-3);
   }
 
-  .chapter-row.is-sample {
-    border-left-color: var(--mint-strong);
-    background: rgba(66, 196, 134, 0.07);
-  }
-
   .chapter-row.is-draft {
     border-left-color: var(--amber);
     background: rgba(242, 183, 92, 0.07);
@@ -568,10 +563,6 @@ const draftChapters = chapters.filter((chapter) => chapter.status === 'draft');
     font-family: var(--font-mono);
     font-size: 0.62rem;
     letter-spacing: 0.02em;
-  }
-
-  .chapter-row.is-sample .chapter-code {
-    color: var(--mint-ink);
   }
 
   .chapter-row.is-draft .chapter-code {
@@ -630,12 +621,6 @@ const draftChapters = chapters.filter((chapter) => chapter.status === 'draft');
     letter-spacing: 0.03em;
     line-height: 1.5;
     white-space: nowrap;
-  }
-
-  .tag--sample {
-    border-color: rgba(31, 122, 77, 0.2);
-    background: rgba(66, 196, 134, 0.13);
-    color: var(--mint-ink);
   }
 
   .tag--planned {

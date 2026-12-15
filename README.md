@@ -6,14 +6,14 @@ An open-source, interactive quantum physics course website—moving from intuiti
 
 Static-first, zero backend, built with Astro, React, Three.js, and KaTeX.
 
-![Open Quantum Mechanics preview](docs/previews/m05-hero.png)
+![Open Quantum Mechanics book directory](docs/previews/book-directory.png)
 
 ## Features
 
-- **Formula-Driven Interactive Labs**: Explore the 3D Bloch sphere (polar angle $\theta$, relative phase $\phi$, `z/x/y` measurement axes, Larmor precession) with automatic 2D SVG fallback when WebGL is unavailable.
+- **Book-First Entry**: The homepage opens directly to the full book directory, covering 7 volumes (43 chapters) plus the T1–T5 toolbox.
 - **Three-Track Reading + Real-World Connections**: Every lesson separates **Intuition**, **Derivation**, and **Deep Dive**, paired with real-world engineering and experimental checks (mechanism, order of magnitude, and model boundaries).
 - **Structured Full-Scope Map**: Covers 7 volumes (43 chapters) + 5 math/computation toolboxes (`T1–T5`), explicitly distinguishing formulations, equations, frameworks, and models.
-- **Static & Fast**: Build-time KaTeX math rendering, lazy-loaded 3D scenes, and local-only progress tracking.
+- **Static & Fast**: Build-time KaTeX math rendering, MDX chapters, responsive layouts, and no backend.
 
 ## Curriculum
 
@@ -39,7 +39,7 @@ pnpm install
 pnpm dev
 ```
 
-Open <http://127.0.0.1:4321/>. Run checks and production build with:
+Open <http://127.0.0.1:4321/>; the homepage opens the book directory. Run checks and production build with:
 
 ```bash
 pnpm test && pnpm check && pnpm build

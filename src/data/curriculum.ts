@@ -1,6 +1,6 @@
 export type Depth = 'A' | 'A/B' | 'B' | 'B/C' | 'C';
 
-export type ChapterStatus = 'sample' | 'planned' | 'draft' | 'published';
+export type ChapterStatus = 'planned' | 'draft' | 'published';
 
 export interface ChapterSection {
   title: string;
@@ -142,7 +142,7 @@ export const volumes: Volume[] = [
         title: '自旋与量子比特',
         depth: 'A',
         summary: '二维 Hilbert 空间、布洛赫球、测量与进动。',
-        status: 'sample',
+        status: 'planned',
       },
       {
         code: 'L10',
@@ -526,7 +526,6 @@ export const chapters = volumes.flatMap((volume) =>
 );
 
 export const statusLabels: Record<ChapterStatus, string> = {
-  sample: '样片',
   planned: '即将上线',
   draft: '写作中',
   published: '已上线',

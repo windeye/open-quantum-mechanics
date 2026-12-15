@@ -46,9 +46,6 @@ const currentVolume =
                   <span class="sidebar-chapter-code">{chapter.code}</span>
                   <span class="sidebar-chapter-title">{chapter.title}</span>
                   {chapter.extended && <span class="sidebar-chapter-tag">扩展</span>}
-                  {chapter.status === 'sample' && (
-                    <span class="sidebar-chapter-sample">样片</span>
-                  )}
                   {chapter.status === 'draft' && (
                     <span class="sidebar-chapter-draft">写作中</span>
                   )}
@@ -284,7 +281,6 @@ const currentVolume =
   }
 
   .sidebar-chapter-tag,
-  .sidebar-chapter-sample,
   .sidebar-chapter-draft {
     padding: 1px 4px;
     border-radius: 3px;
@@ -297,11 +293,6 @@ const currentVolume =
   .sidebar-chapter-tag {
     background: var(--amber-bg);
     color: var(--amber-ink);
-  }
-
-  .sidebar-chapter-sample {
-    background: var(--mint-bg);
-    color: var(--mint-ink);
   }
 
   .sidebar-chapter-draft {

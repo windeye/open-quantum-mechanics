@@ -33,12 +33,6 @@ describe('curriculum', () => {
     ]);
   });
 
-  it('keeps L9 as the only existing sample', () => {
-    expect(chapters.filter((chapter) => chapter.status === 'sample').map((chapter) => chapter.code)).toEqual([
-      'L9',
-    ]);
-  });
-
   it('tracks the first lesson framework as a draft', () => {
     expect(chapters.filter((chapter) => chapter.status === 'draft').map((chapter) => chapter.code)).toEqual([
       'L1',

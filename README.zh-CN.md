@@ -6,14 +6,14 @@
 
 全站静态优先、零后端，基于 Astro、React、Three.js 与 KaTeX 构建。
 
-![Open Quantum Mechanics 预览](docs/previews/m05-hero.png)
+![Open Quantum Mechanics 全书目录](docs/previews/book-directory.png)
 
 ## 特性
 
-- **公式驱动的交互实验台**：实时 3D 布洛赫球（调节 $\theta/\phi$、切换 `z/x/y` 测量轴、拉莫尔进动），WebGL 不可用时自动降级为 2D SVG 视图。
+- **目录即首页**：打开站点直接进入全书目录，覆盖七卷 43 章与 T1–T5 工具箱。
 - **三轨阅读 + 现实连接**：每章区分「直觉 / 推导 / 深入」三种深度，并通过「现实连接」卡核对物理机制、数量级与模型边界。
 - **全景式知识结构**：覆盖七卷 43 章与 T1–T5 工具箱，明确区分表述、方程、框架与模型之间的关系。
-- **静态轻量**：KaTeX 公式构建期渲染、3D 场景按需懒加载、零后端依赖。
+- **静态轻量**：KaTeX 公式构建期渲染、MDX 章节、响应式布局、零后端依赖。
 
 ## 课程范围
 
@@ -37,7 +37,7 @@ pnpm install
 pnpm dev
 ```
 
-访问 <http://127.0.0.1:4321/>。运行测试、类型检查与静态构建：
+访问 <http://127.0.0.1:4321/>，首页会直接打开全书目录。运行测试、类型检查与静态构建：
 
 ```bash
 pnpm test && pnpm check && pnpm build

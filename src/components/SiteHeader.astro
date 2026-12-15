@@ -1,20 +1,17 @@
 ---
 interface Props {
   compact?: boolean;
-  context?: 'sample' | 'book';
-  active?: 'home' | 'lessons';
+  active?: 'lessons';
   tag?: string;
 }
 
 const {
   compact = false,
-  context = 'sample',
   active,
-  tag = context === 'book' ? '全书目录' : 'M0.5 风格样片',
+  tag = '全书目录',
 } = Astro.props;
 
 const bookNav = [
-  { key: 'home', label: '首页', href: '/' },
   { key: 'lessons', label: '全书目录', href: '/lessons' },
 ] as const;
 ---
@@ -22,11 +19,10 @@ const bookNav = [
 <header
   class:list={[
     'site-header',
-    `site-header--${context}`,
     { 'site-header--compact': compact },
   ]}
 >
-  <a class="brand" href="/" aria-label="Open Quantum Mechanics 首页">
+  <a class="brand" href="/lessons" aria-label="Open Quantum Mechanics 首页">
     <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
       <path
         d="M7 30h8v-8h8V14h10"
@@ -48,36 +44,25 @@ const bookNav = [
     </span>
   </a>
 
-  {
-    context === 'sample' ? (
-      <nav class="site-nav" aria-label="样片页面导航">
-        <a href="#stage">自旋舞台</a>
-        <a href="#sample">样章</a>
-        <a href="#mri">现实连接</a>
-        <a href="/lessons">全书目录</a>
-      </nav>
-    ) : (
-      <nav class="site-nav" aria-label="全书导航">
-        {bookNav.map((item) => (
-          <a
-            class:list={['site-nav-link', { 'is-active': active === item.key }]}
-            href={item.href}
-            aria-current={active === item.key ? 'page' : undefined}
-          >
-            {item.label}
-          </a>
-        ))}
-        <span class="site-nav-soon">
-          理论图谱 <small>待建</small>
-        </span>
-        <span class="site-nav-soon">
-          工具箱 <small>待建</small>
-        </span>
-      </nav>
-    )
-  }
+  <nav class="site-nav" aria-label="全书导航">
+    {bookNav.map((item) => (
+      <a
+        class:list={['site-nav-link', { 'is-active': active === item.key }]}
+        href={item.href}
+        aria-current={active === item.key ? 'page' : undefined}
+      >
+        {item.label}
+      </a>
+    ))}
+    <span class="site-nav-soon">
+      理论图谱 <small>待建</small>
+    </span>
+    <span class="site-nav-soon">
+      工具箱 <small>待建</small>
+    </span>
+  </nav>
 
-  <span class="sample-tag">{tag}</span>
+  <span class="page-tag">{tag}</span>
 </header>
 
 <style>
@@ -98,10 +83,6 @@ const bookNav = [
     width: 28px;
     height: 28px;
     flex-basis: 28px;
-  }
-
-  .site-header--book {
-    flex-wrap: wrap;
   }
 
   .brand {
@@ -192,7 +173,7 @@ const bookNav = [
     letter-spacing: 0.06em;
   }
 
-  .sample-tag {
+  .page-tag {
     flex: 0 0 auto;
     padding: 5px 9px;
     border: 1px solid rgba(239, 244, 255, 0.13);
@@ -206,11 +187,6 @@ const bookNav = [
 
   @media (max-width: 820px) {
     .site-nav {
-      display: none;
-    }
-
-    .site-header--book .site-nav {
-      display: flex;
       flex-wrap: wrap;
       order: 3;
       width: 100%;
@@ -219,11 +195,11 @@ const bookNav = [
       padding-top: 2px;
     }
 
-    .site-header--book .site-nav-soon {
+    .site-nav-soon {
       display: none;
     }
 
-    .sample-tag {
+    .page-tag {
       margin-left: auto;
     }
   }
@@ -233,7 +209,7 @@ const bookNav = [
       padding-top: 20px;
     }
 
-    .sample-tag {
+    .page-tag {
       padding: 4px 7px;
       font-size: 0.5rem;
       letter-spacing: 0.04em;
