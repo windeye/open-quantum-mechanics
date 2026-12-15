@@ -47,6 +47,21 @@ const { compact = false } = Astro.props;
     padding: 26px 0 4px;
   }
 
+  .site-header--compact {
+    gap: 16px;
+    padding: 16px 0 4px;
+  }
+
+  .site-header--compact .brand-mark {
+    width: 28px;
+    height: 28px;
+    flex-basis: 28px;
+  }
+
+  .site-header--compact .brand-sub {
+    display: none;
+  }
+
   .brand {
     display: inline-flex;
     align-items: center;

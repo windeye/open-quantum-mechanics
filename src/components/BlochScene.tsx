@@ -1,18 +1,30 @@
-import { useMemo, useRef, type RefObject } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { useEffect, useMemo, useRef, type RefObject } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Html, Line, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
+import { normalizeAngle } from '../lib/physics/bloch';
 
 const CYAN = '#6fe0ff';
 const AMBER = '#f2b75c';
 const GRID = '#8ea0c2';
 const AXIS = '#9caac5';
+const PRECESSION_SPEED = 0.44; // rad/s
 
 interface BlochSceneProps {
   /** Polar angle θ in radians, clamped to [0, π] by the caller. */
   theta: number;
-  /** The effective azimuth φ; mutated outside React while precessing. */
+  /** Azimuth φ in radians; mutated inside useFrame while precessing. */
   phaseRef: RefObject<number>;
+  /** Whether Larmor precession is running. */
+  precessing: boolean;
+  /** Whether the stage is visible in viewport and tab is active. */
+  active: boolean;
+  /** Monotonic version bumped whenever φ is manually changed. */
+  phaseVersion: number;
+  /** Notifies parent when φ advances during precession. */
+  onPhaseTick?: (phiRad: number) => void;
+  /** Notifies parent if WebGL context is lost at runtime. */
+  onContextLost?: () => void;
 }
 
 type Point3 = [number, number, number];
@@ -107,12 +119,50 @@ function Axis({
   );
 }
 
-function SceneContent({ theta, phaseRef }: BlochSceneProps) {
+interface SceneContentProps {
+  theta: number;
+  phaseRef: RefObject<number>;
+  precessing: boolean;
+  active: boolean;
+  phaseVersion: number;
+  onPhaseTick?: (phiRad: number) => void;
+}
+
+function SceneContent({
+  theta,
+  phaseRef,
+  precessing,
+  active,
+  phaseVersion,
+  onPhaseTick,
+}: SceneContentProps) {
   const outerRef = useRef<THREE.Group>(null);
   const innerRef = useRef<THREE.Group>(null);
+  const initialThetaRef = useRef(theta);
+  const initialPhaseRef = useRef(phaseRef.current);
+  const invalidate = useThree((state) => state.invalidate);
 
   const gridGeometry = useMemo(createSphereGridGeometry, []);
   const equatorGeometry = useMemo(createEquatorGeometry, []);
+
+  useEffect(() => {
+    return () => {
+      gridGeometry.dispose();
+    };
+  }, [gridGeometry]);
+
+  useEffect(() => {
+    return () => {
+      equatorGeometry.dispose();
+    };
+  }, [equatorGeometry]);
+
+  // Trigger a frame render in demand mode when controls or visibility change.
+  useEffect(() => {
+    if (active) {
+      invalidate();
+    }
+  }, [active, theta, phaseVersion, precessing, invalidate]);
 
   const arcPoints = useMemo<Point3[]>(() => {
     const steps = 44;
@@ -131,15 +181,34 @@ function SceneContent({ theta, phaseRef }: BlochSceneProps) {
     return [Math.sin(t) * 1.08, Math.cos(t) * 1.08, 0];
   }, [theta]);
 
-  useFrame((_, delta) => {
+  useFrame((_, rawDelta) => {
+    const delta = Math.min(rawDelta, 0.05);
+
     if (innerRef.current) {
-      innerRef.current.rotation.z = THREE.MathUtils.damp(
+      const target = -theta;
+      const next = THREE.MathUtils.damp(
         innerRef.current.rotation.z,
-        -theta,
+        target,
         10,
         delta,
       );
+      if (Math.abs(next - target) < 1e-4) {
+        innerRef.current.rotation.z = target;
+      } else {
+        innerRef.current.rotation.z = next;
+        if (!precessing && active) {
+          invalidate();
+        }
+      }
     }
+
+    if (precessing && active) {
+      phaseRef.current = normalizeAngle(
+        phaseRef.current + delta * PRECESSION_SPEED,
+      );
+      onPhaseTick?.(phaseRef.current);
+    }
+
     if (outerRef.current) {
       outerRef.current.rotation.y = phaseRef.current;
     }
@@ -180,10 +249,10 @@ function SceneContent({ theta, phaseRef }: BlochSceneProps) {
       {/* Coordinate axes: physics x is three x, physics z is three y,
           physics y is mapped to -three z so handedness is preserved. */}
       <Axis from={[-1.32, 0, 0]} to={[1.38, 0, 0]} />
-      <Axis from={[0, 0, -1.32]} to={[0, 0, 1.38]} />
+      <Axis from={[0, 0, -1.38]} to={[0, 0, 1.32]} />
       <Axis from={[0, -1.32, 0]} to={[0, 1.38, 0]} />
 
-      <group ref={outerRef}>
+      <group ref={outerRef} rotation={[0, initialPhaseRef.current, 0]}>
         {/* The θ arc lives in the same precessing frame as the state vector. */}
         {theta > 0.012 && (
           <Line
@@ -209,7 +278,7 @@ function SceneContent({ theta, phaseRef }: BlochSceneProps) {
         )}
 
         {/* Arrow: a cylinder + cone pointing along +Y before rotation. */}
-        <group ref={innerRef}>
+        <group ref={innerRef} rotation={[0, 0, -initialThetaRef.current]}>
           <mesh position={[0, 0.42, 0]}>
             <cylinderGeometry args={[0.012, 0.012, 0.84, 24]} />
             <meshBasicMaterial color={CYAN} />
@@ -261,9 +330,31 @@ function SceneContent({ theta, phaseRef }: BlochSceneProps) {
   );
 }
 
-export default function BlochScene({ theta, phaseRef }: BlochSceneProps) {
+export default function BlochScene({
+  theta,
+  phaseRef,
+  precessing,
+  active,
+  phaseVersion,
+  onPhaseTick,
+  onContextLost,
+}: BlochSceneProps) {
+  const cleanupRef = useRef<(() => void) | null>(null);
+  const onContextLostRef = useRef(onContextLost);
+  onContextLostRef.current = onContextLost;
+
+  useEffect(() => {
+    return () => {
+      cleanupRef.current?.();
+      cleanupRef.current = null;
+    };
+  }, []);
+
+  const frameloop = !active ? 'never' : precessing ? 'always' : 'demand';
+
   return (
     <Canvas
+      frameloop={frameloop}
       dpr={[1, 2]}
       gl={{
         antialias: true,
@@ -279,9 +370,30 @@ export default function BlochScene({ theta, phaseRef }: BlochSceneProps) {
       style={{ background: 'transparent' }}
       onCreated={({ gl }) => {
         gl.setClearColor(0x000000, 0);
+        cleanupRef.current?.();
+        const canvas = gl.domElement;
+        const handleContextLost = (event: Event) => {
+          event.preventDefault();
+          onContextLostRef.current?.();
+        };
+        canvas.addEventListener('webglcontextlost', handleContextLost, false);
+        cleanupRef.current = () => {
+          canvas.removeEventListener(
+            'webglcontextlost',
+            handleContextLost,
+            false,
+          );
+        };
       }}
     >
-      <SceneContent theta={theta} phaseRef={phaseRef} />
+      <SceneContent
+        theta={theta}
+        phaseRef={phaseRef}
+        precessing={precessing}
+        active={active}
+        phaseVersion={phaseVersion}
+        onPhaseTick={onPhaseTick}
+      />
     </Canvas>
   );
 }

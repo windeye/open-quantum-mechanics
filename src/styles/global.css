@@ -122,6 +122,10 @@ p {
   outline-offset: 4px;
 }
 
+.paper {
+  color-scheme: light;
+}
+
 .paper :focus-visible {
   outline-color: var(--focus-light);
 }

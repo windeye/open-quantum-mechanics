@@ -155,12 +155,55 @@
   background: rgba(3, 7, 14, 0.48);
 }
 
+.readout-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
 .readout-caption {
   color: var(--stage-text-3);
   font-family: var(--font-mono);
   font-size: 0.61rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
+}
+
+.axis-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid rgba(239, 244, 255, 0.09);
+  border-radius: 999px;
+  background: rgba(5, 8, 16, 0.6);
+}
+
+.axis-btn {
+  min-width: 24px;
+  height: 22px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--stage-text-3);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-style: italic;
+  line-height: 1;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.axis-btn:hover {
+  color: var(--stage-text);
+}
+
+.axis-btn.is-active {
+  background: rgba(111, 224, 255, 0.16);
+  color: var(--cyan);
 }
 
 .prob-list {
@@ -170,7 +213,7 @@
 
 .prob {
   display: grid;
-  grid-template-columns: 30px minmax(0, 1fr) 42px;
+  grid-template-columns: 36px minmax(0, 1fr) 42px;
   align-items: center;
   gap: 10px;
 }
@@ -180,6 +223,7 @@
   font-family: "KaTeX_Main", Georgia, serif;
   font-size: 0.88rem;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .prob-track {
@@ -194,6 +238,10 @@
   height: 100%;
   border-radius: inherit;
   transition: width 180ms ease;
+}
+
+.prob-fill.is-animating {
+  transition: none;
 }
 
 .prob-fill--0 {

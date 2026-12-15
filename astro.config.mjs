@@ -16,4 +16,27 @@ export default defineConfig({
       rehypePlugins: [rehypeKatex],
     }),
   },
+  vite: {
+    build: {
+      chunkSizeWarningLimit: 700,
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              {
+                name: 'react-vendor',
+                priority: 20,
+                test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+              },
+              {
+                name: 'three-vendor',
+                priority: 10,
+                test: /node_modules[\\/](three|@react-three)[\\/]/,
+              },
+            ],
+          },
+        },
+      },
+    },
+  },
 });
