@@ -1,4 +1,4 @@
-# Quantum Ladder (量子阶梯)
+# Open Quantum Mechanics
 
 **English** | [简体中文](./README.zh-CN.md)
 
@@ -6,7 +6,7 @@ An open-source, interactive quantum physics course website—moving from intuiti
 
 Static-first, zero backend, built with Astro, React, Three.js, and KaTeX.
 
-![Quantum Ladder preview](docs/previews/m05-hero.png)
+![Open Quantum Mechanics preview](docs/previews/m05-hero.png)
 
 ## Features
 

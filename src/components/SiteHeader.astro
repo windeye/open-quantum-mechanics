@@ -26,7 +26,7 @@ const bookNav = [
     { 'site-header--compact': compact },
   ]}
 >
-  <a class="brand" href="/" aria-label="量子阶梯 首页">
+  <a class="brand" href="/" aria-label="Open Quantum Mechanics 首页">
     <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
       <path
         d="M7 30h8v-8h8V14h10"
@@ -44,8 +44,7 @@ const bookNav = [
       <circle cx="33" cy="14" r="2.4" fill="#6fe0ff"></circle>
     </svg>
     <span class="brand-copy">
-      <span class="brand-name">量子阶梯</span>
-      <span class="brand-sub">QUANTUM LADDER</span>
+      <span class="brand-name">Open Quantum Mechanics</span>
     </span>
   </a>
 
@@ -84,6 +83,7 @@ const bookNav = [
 <style>
   .site-header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 22px;
     padding: 26px 0 4px;
@@ -98,10 +98,6 @@ const bookNav = [
     width: 28px;
     height: 28px;
     flex-basis: 28px;
-  }
-
-  .site-header--compact .brand-sub {
-    display: none;
   }
 
   .site-header--book {
@@ -132,13 +128,6 @@ const bookNav = [
     font-size: 0.98rem;
     font-weight: 650;
     letter-spacing: 0.06em;
-  }
-
-  .brand-sub {
-    color: var(--stage-text-3);
-    font-family: var(--font-mono);
-    font-size: 0.5rem;
-    letter-spacing: 0.13em;
   }
 
   .site-nav {
@@ -242,10 +231,6 @@ const bookNav = [
   @media (max-width: 560px) {
     .site-header {
       padding-top: 20px;
-    }
-
-    .brand-sub {
-      display: none;
     }
 
     .sample-tag {

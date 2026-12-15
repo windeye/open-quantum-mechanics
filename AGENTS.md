@@ -1,4 +1,4 @@
-# Agent Instructions — Quantum Ladder
+# Agent Instructions — Open Quantum Mechanics
 
 Engineering conventions live in `CONTRIBUTING.md`. This file holds agent-specific rules for the course.
 

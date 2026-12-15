@@ -1,4 +1,4 @@
-# 量子阶梯 · Quantum Ladder
+# Open Quantum Mechanics
 
 [English](./README.md) | **简体中文**
 
@@ -6,7 +6,7 @@
 
 全站静态优先、零后端，基于 Astro、React、Three.js 与 KaTeX 构建。
 
-![量子阶梯预览](docs/previews/m05-hero.png)
+![Open Quantum Mechanics 预览](docs/previews/m05-hero.png)
 
 ## 特性
 

@@ -7,7 +7,7 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 
 export default defineConfig({
-  site: 'https://quantum-ladder.example',
+  site: 'https://open-quantum-mechanics.example',
   devToolbar: { enabled: false },
   integrations: [react(), mdx()],
   markdown: {

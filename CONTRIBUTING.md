@@ -1,6 +1,6 @@
-# Contributing to Quantum Ladder
+# Contributing to Open Quantum Mechanics
 
-Thank you for your interest in contributing to **Quantum Ladder (量子阶梯)**! This guide summarizes the development workflow and engineering standards that keep the physics accurate, interactive scenes smooth, and pages accessible.
+Thank you for your interest in contributing to **Open Quantum Mechanics**! This guide summarizes the development workflow and engineering standards that keep the physics accurate, interactive scenes smooth, and pages accessible.
 
 ## Prerequisites
 
